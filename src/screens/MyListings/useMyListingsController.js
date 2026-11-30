@@ -11,10 +11,6 @@ const useMyListingsController = () => {
         refetch()
     }, [])
 
-    const onAddListing = useCallback(() => {
-        navigate(ROUTES.CREATE_LISTING)
-    }, [])
-
     const onListingPress = useCallback((item) => {
         navigate(ROUTES.MARKETPLACE_DETAILS, { _id: item._id })
     }, [])
@@ -37,7 +33,6 @@ const useMyListingsController = () => {
         },
         functions: {
             onRefresh,
-            onAddListing,
             onListingPress,
         },
     }

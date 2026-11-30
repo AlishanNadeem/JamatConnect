@@ -1,12 +1,11 @@
 import { StyleSheet, View } from "react-native"
-import Button from "../../components/Button"
 import FlatList from "../../components/FlatList"
 import MyListingCard from "../../components/MyListingCard"
+import SellButton from "../../components/Navigation/SellButton"
 import Row from "../../components/Row"
 import Text from "../../components/Text"
 import colors from "../../helpers/colors"
-import { heightPixel, widthPixel } from "../../helpers/metrics"
-import { global_styles } from "../../helpers/styles"
+import { heightPixel } from "../../helpers/metrics"
 import PrimaryLayout from "../../layouts/PrimaryLayout"
 import useMyListingsController from "./useMyListingsController"
 
@@ -26,13 +25,7 @@ const MyListings = () => {
                             Manage marketplace items you have added.
                         </Text>
                     </View>
-                    <Button
-                        size="sm"
-                        onPress={functions.onAddListing}
-                        style={[global_styles.auto_width, styles.add_button]}
-                    >
-                        Add Listing
-                    </Button>
+                    <SellButton />
                 </Row>
                 <FlatList
                     data={values.data}
@@ -67,9 +60,6 @@ const styles = StyleSheet.create({
     header_text: {
         flex: 1,
         gap: heightPixel(4),
-    },
-    add_button: {
-        minWidth: widthPixel(120),
     },
     list: {
         flex: 1,
