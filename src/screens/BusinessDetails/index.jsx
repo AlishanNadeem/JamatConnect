@@ -1,4 +1,5 @@
 import { ActivityIndicator, StyleSheet, View } from "react-native"
+import Button from "../../components/Button"
 import Empty from "../../components/Empty"
 import Icon from "../../components/Icon"
 import Image from "../../components/Image"
@@ -184,7 +185,7 @@ const DealsTab = ({ values, functions }) => {
     )
 }
 
-const ReviewsTab = ({ values }) => {
+const ReviewsTab = ({ values, functions }) => {
 
     if (values.reviews_loading) return <TabLoader />
 
@@ -192,7 +193,7 @@ const ReviewsTab = ({ values }) => {
         return (
             <Empty
                 title="No Reviews Yet"
-                description="Reviews will appear here after customers scan the business's review QR."
+                description="Be the first to share your experience with this business."
             />
         )
     }
@@ -209,9 +210,21 @@ const ReviewsTab = ({ values }) => {
                 </Text>
             </Row>
             <View style={styles.list}>
-                {values.reviews.map((review, index) => (
-                    <ReviewCard key={review.id ?? review._id ?? index} data={review} />
-                ))}
+                {values.reviews.map((review, index) => {
+                    const is_mine = Boolean(
+                        values.my_review_id && String(review.id) === String(values.my_review_id),
+                    )
+
+                    return (
+                        <ReviewCard
+                            key={review.id ?? review._id ?? index}
+                            data={review}
+                            is_mine={is_mine}
+                            onDelete={is_mine ? functions.onDeleteReview : undefined}
+                            deleting={values.is_deleting_review}
+                        />
+                    )
+                })}
             </View>
         </>
     )
@@ -327,6 +340,12 @@ const BusinessDetails = () => {
                             ({values.review_count})
                         </Text>
                     </Row>
+
+                    {values.can_leave_review ? (
+                        <Button onPress={functions.onLeaveReview} style={styles.review_button}>
+                            Leave a Review
+                        </Button>
+                    ) : null}
                 </View>
             </View>
 
@@ -340,7 +359,7 @@ const BusinessDetails = () => {
             <View style={styles.tab_body}>
                 {values.tab === "info" ? <InfoTab values={values} functions={functions} /> : null}
                 {values.tab === "deals" ? <DealsTab values={values} functions={functions} /> : null}
-                {values.tab === "reviews" ? <ReviewsTab values={values} /> : null}
+                {values.tab === "reviews" ? <ReviewsTab values={values} functions={functions} /> : null}
             </View>
         </PrimaryLayout>
     )
@@ -423,6 +442,10 @@ const styles = StyleSheet.create({
     rating_row: {
         width: "auto",
         marginTop: heightPixel(4),
+    },
+    review_button: {
+        marginTop: heightPixel(8),
+        width: "100%",
     },
     block: {
         gap: heightPixel(12),

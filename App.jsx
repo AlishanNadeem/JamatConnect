@@ -12,12 +12,7 @@ import { DEV_MODE } from './src/config/env'
 import { ModalProvider, useModal } from './src/contexts/ModalContext'
 import colors from './src/helpers/colors'
 import { GLOBAL_HORIZONTAL_PADDING, heightPixel, SCREEN_WIDTH, widthPixel } from './src/helpers/metrics'
-import { navigateToWriteReview, navigation_ref } from './src/helpers/navigation'
-import {
-  consumePendingReviewToken,
-  extractReviewTokenFromUrl,
-  setPendingReviewToken,
-} from './src/helpers/pendingReview'
+import { navigation_ref } from './src/helpers/navigation'
 import { NAVIGATORS, ROUTES } from './src/helpers/routes'
 import usePushNotifications from './src/hooks/usePushNotifications'
 import useToggle from './src/hooks/useToggle'
@@ -45,11 +40,6 @@ const linking = {
           [ROUTES.SIGNUP]: 'invite/:code',
         },
       },
-      [NAVIGATORS.APP_STACK]: {
-        screens: {
-          [ROUTES.WRITE_REVIEW]: 'review/:token',
-        },
-      },
     },
   },
 }
@@ -72,39 +62,6 @@ const AppContent = () => {
       // checkVersion()
     }
   }, [navigation_ready, isSuccess])
-
-  useEffect(() => {
-    const handleReviewUrl = (url) => {
-      const token = extractReviewTokenFromUrl(url)
-      if (!token) return
-
-      if (is_authenticated && navigation_ref.isReady()) {
-        navigateToWriteReview(token)
-        return
-      }
-
-      setPendingReviewToken(token)
-    }
-
-    Linking.getInitialURL().then((url) => {
-      if (url) handleReviewUrl(url)
-    })
-
-    const subscription = Linking.addEventListener('url', ({ url }) => {
-      handleReviewUrl(url)
-    })
-
-    return () => subscription.remove()
-  }, [is_authenticated])
-
-  useEffect(() => {
-    if (!is_authenticated || !navigation_ready) return
-
-    const token = consumePendingReviewToken()
-    if (!token) return
-
-    navigateToWriteReview(token)
-  }, [is_authenticated, navigation_ready])
 
   useEffect(() => {
 

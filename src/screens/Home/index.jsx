@@ -117,7 +117,7 @@ const CountUp = ({ value, ...props }) => {
 const plural = (count, one, many) => (count === 1 ? one : many)
 
 const DashboardTile = ({ icon, label, count, caption, loading, onPress }) => (
-    <Row align="center" gap={10} onPress={onPress} style={styles.tile}>
+    <Row align="center" justify="center" gap={8} onPress={onPress} style={styles.tile}>
         <Icon
             name={icon}
             size={40}
@@ -127,14 +127,14 @@ const DashboardTile = ({ icon, label, count, caption, loading, onPress }) => (
             color={colors.primary}
         />
         <View style={styles.tile_text}>
-            <Text size={14} weight="bold" lines={1}>
+            <Text size={13} weight="bold" align="center" lines={1}>
                 {label}
             </Text>
             {loading ? (
                 <Skeleton width="55%" style={styles.line_skeleton} />
             ) : (
-                <Text size={12} color={colors.gray} lines={1}>
-                    <CountUp value={count} size={12} weight="bold" color={colors.primary} />
+                <Text size={11} color={colors.gray} align="center" lines={2}>
+                    <CountUp value={count} size={11} weight="bold" color={colors.primary} />
                     {" "}{caption}
                 </Text>
             )}
@@ -264,7 +264,7 @@ const BrowseCategoriesTile = ({ categories, loading, onPress }) => {
                 background={colors.light_danger}
                 color={colors.danger}
             />
-            <View style={styles.tile_text}>
+            <View style={styles.browse_tile_text}>
                 <Text size={14} weight="bold" lines={1}>
                     Browse Categories
                 </Text>
@@ -329,16 +329,18 @@ const styles = StyleSheet.create({
     tile: {
         flex: 1,
         flexBasis: 0,
+        aspectRatio: 1.15,
         width: "auto",
+        flexDirection: "column",
         backgroundColor: colors.white,
         borderWidth: heightPixel(1),
         borderColor: colors.light_gray,
-        borderRadius: widthPixel(16),
-        paddingHorizontal: widthPixel(12),
-        paddingVertical: heightPixel(14),
+        borderRadius: widthPixel(14),
+        paddingHorizontal: widthPixel(10),
+        paddingVertical: heightPixel(10),
     },
     tile_text: {
-        flex: 1,
+        alignItems: "center",
         gap: heightPixel(2),
     },
     browse_tile: {
@@ -348,6 +350,10 @@ const styles = StyleSheet.create({
         borderRadius: widthPixel(16),
         paddingHorizontal: widthPixel(12),
         paddingVertical: heightPixel(14),
+    },
+    browse_tile_text: {
+        flex: 1,
+        gap: heightPixel(2),
     },
     card: {
         position: "relative",

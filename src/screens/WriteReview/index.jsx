@@ -30,7 +30,7 @@ const WriteReview = () => {
             <PrimaryLayout header>
                 <View style={styles.loader}>
                     <Text align="center" color={colors.dark_gray}>
-                        This review link is invalid or no longer available.
+                        Unable to load this business for review.
                     </Text>
                 </View>
             </PrimaryLayout>
@@ -49,6 +49,18 @@ const WriteReview = () => {
         )
     }
 
+    if (values.already_reviewed) {
+        return (
+            <PrimaryLayout header>
+                <View style={styles.loader}>
+                    <Text align="center" color={colors.dark_gray}>
+                        You have already reviewed this business. Delete your existing review if you want to leave a new one.
+                    </Text>
+                </View>
+            </PrimaryLayout>
+        )
+    }
+
     return (
         <PrimaryLayout header>
             <KeyboardAvoidingWrapper>
@@ -61,15 +73,13 @@ const WriteReview = () => {
                             size={64}
                             resize="cover"
                             background={colors.lightest_primary}
-                            color={colors.primary}
+                            color={values.logo_url ? undefined : colors.primary}
                         />
                         <Text size={20} weight="bold" align="center">
                             {values.business_name}
                         </Text>
                         <Text size={14} color={colors.dark_gray} align="center">
-                            {values.is_edit
-                                ? "Update your review for this business."
-                                : "Share your experience with the community."}
+                            Share your experience with the community.
                         </Text>
                     </View>
 
@@ -104,7 +114,7 @@ const WriteReview = () => {
                     />
 
                     <Button onPress={functions.onSubmit} loading={values.is_submitting}>
-                        {values.is_edit ? "Update Review" : "Submit Review"}
+                        Submit Review
                     </Button>
                 </View>
             </KeyboardAvoidingWrapper>

@@ -65,24 +65,25 @@ export const businessApi = baseApi.injectEndpoints({
             },
             providesTags: ["BusinessReviews"],
         }),
-        getBusinessReviewQr: builder.query({
-            query: (id) => ({
-                url: `/business/review-qr/${id}`,
-                method: "GET",
-            }),
-        }),
         getReviewContext: builder.query({
-            query: (token) => ({
-                url: `/business/review-context/${token}`,
+            query: (id) => ({
+                url: `/business/review-context/${id}`,
                 method: "GET",
             }),
             providesTags: ["ReviewContext"],
         }),
-        upsertBusinessReview: builder.mutation({
-            query: ({ token, body }) => ({
-                url: `/business/review/${token}`,
+        createBusinessReview: builder.mutation({
+            query: ({ id, body }) => ({
+                url: `/business/review/${id}`,
                 method: "POST",
                 body,
+            }),
+            invalidatesTags: ["Businesses", "BusinessReviews", "MyBusinesses", "ReviewContext"],
+        }),
+        deleteBusinessReview: builder.mutation({
+            query: (id) => ({
+                url: `/business/review/${id}`,
+                method: "DELETE",
             }),
             invalidatesTags: ["Businesses", "BusinessReviews", "MyBusinesses", "ReviewContext"],
         }),
@@ -119,7 +120,7 @@ export const {
     useGetBusinessesQuery,
     useGetBusinessByIdQuery,
     useGetBusinessReviewsQuery,
-    useGetBusinessReviewQrQuery,
     useGetReviewContextQuery,
-    useUpsertBusinessReviewMutation,
+    useCreateBusinessReviewMutation,
+    useDeleteBusinessReviewMutation,
 } = businessApi

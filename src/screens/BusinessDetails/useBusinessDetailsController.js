@@ -7,10 +7,11 @@ import colors from "../../helpers/colors"
 import { formatPhone, formatWebsite, getLocationLabel } from "../../helpers/general"
 import { navigate } from "../../helpers/navigation"
 import { ROUTES } from "../../helpers/routes"
-import { useGetBusinessByIdQuery, useGetBusinessReviewsQuery, useRecordBusinessViewMutation } from "../../redux/apis/Business"
+import { useModal } from "../../contexts/ModalContext"
+import { useDeleteBusinessReviewMutation, useGetBusinessByIdQuery, useGetBusinessReviewsQuery, useGetReviewContextQuery, useRecordBusinessViewMutation } from "../../redux/apis/Business"
 import { useGetBusinessSpecialsQuery } from "../../redux/apis/Special"
 import { useToggleSavedBusinessMutation } from "../../redux/apis/User"
-import { selectSavedBusinessIds } from "../../redux/selectors"
+import { selectIsAuthenticated, selectSavedBusinessIds } from "../../redux/selectors"
 import { toggleSavedBusiness } from "../../redux/slices/general.slice"
 
 export const BUSINESS_TABS = ["info", "deals", "reviews"]
@@ -22,9 +23,12 @@ const useBusinessDetailsController = () => {
     const id = params?._id
     const dispatch = useDispatch()
     const saved_business_ids = useSelector(selectSavedBusinessIds)
+    const is_authenticated = useSelector(selectIsAuthenticated)
+    const { showConfirmModal, showInfoModal } = useModal()
     const viewed_id_ref = useRef(null)
     const [toggleSaved] = useToggleSavedBusinessMutation()
     const [recordView] = useRecordBusinessViewMutation()
+    const [deleteReview, { isLoading: is_deleting_review }] = useDeleteBusinessReviewMutation()
 
     const {
         data,
@@ -53,6 +57,10 @@ const useBusinessDetailsController = () => {
         { id, page: 1, page_size: REVIEWS_PAGE_SIZE },
         { skip: !id },
     )
+
+    const { data: review_context_response } = useGetReviewContextQuery(id, {
+        skip: !id || !is_authenticated,
+    })
 
     const business = data?.data ?? {}
 
@@ -148,11 +156,41 @@ const useBusinessDetailsController = () => {
     const rating_average = Number(average_rating || 0).toFixed(1)
     const specials = Array.isArray(specials_response?.data) ? specials_response.data : []
     const reviews = Array.isArray(reviews_response?.data) ? reviews_response.data : []
+    const review_context = review_context_response?.data ?? {}
+    const has_my_review = Boolean(review_context.my_review)
+    const can_leave_review = Boolean(review_context.can_review) && !has_my_review
+    const my_review_id = review_context.my_review?.id || null
 
     const onSpecialPress = useCallback((special) => {
         if (!special?._id) return
         navigate(ROUTES.SPECIAL_DETAILS, { _id: String(special._id) })
     }, [])
+
+    const onLeaveReview = useCallback(() => {
+        if (!id || !can_leave_review) return
+        navigate(ROUTES.WRITE_REVIEW, { _id: String(id) })
+    }, [can_leave_review, id])
+
+    const onDeleteReview = useCallback(async () => {
+        if (!id || !has_my_review || is_deleting_review) return
+
+        const confirmed = await showConfirmModal({
+            title: "Delete Review",
+            message: "Are you sure you want to delete your review? You can leave a new one afterward.",
+        })
+
+        if (!confirmed) return
+
+        try {
+            await deleteReview(id).unwrap()
+            showInfoModal({
+                title: "Review Deleted",
+                message: "Your review has been removed.",
+            })
+        } catch (_) {
+            // Global API error toast handles failures.
+        }
+    }, [deleteReview, has_my_review, id, is_deleting_review, showConfirmModal, showInfoModal])
 
     const saved = saved_business_ids.includes(String(id))
 
@@ -184,6 +222,10 @@ const useBusinessDetailsController = () => {
             reviews_loading,
             review_count: Number(review_count || 0),
             rating_average,
+            can_leave_review,
+            has_my_review,
+            my_review_id,
+            is_deleting_review,
             saved,
             is_loading: isLoading,
             is_error: isError || !id,
@@ -192,6 +234,8 @@ const useBusinessDetailsController = () => {
             onOpenLink,
             onTabChange: setTab,
             onSpecialPress,
+            onLeaveReview,
+            onDeleteReview,
             onToggleSave,
         },
     }

@@ -167,15 +167,6 @@ const useMyBusinessDetailsController = () => {
             onPress: "onEditListing",
         },
         {
-            key: "review_qr",
-            icon: "qr-code",
-            title: "Review QR",
-            subtitle: "In-person reviews",
-            background: colors.light_danger,
-            color: colors.danger,
-            onPress: "onReviewQr",
-        },
-        {
             key: "job",
             icon: "briefcase",
             title: "Post a Job",
@@ -227,11 +218,6 @@ const useMyBusinessDetailsController = () => {
         navigate(ROUTES.BUSINESS_DETAILS, { _id: id })
     }, [id])
 
-    const onReviewQr = useCallback(() => {
-        if (!id) return
-        navigate(ROUTES.BUSINESS_REVIEW_QR, { _id: id })
-    }, [id])
-
     const onPostJob = useCallback(() => {
         navigate(ROUTES.CREATE_JOB, { business_id: id })
     }, [id])
@@ -272,7 +258,6 @@ const useMyBusinessDetailsController = () => {
 
     const action_handlers = {
         onEditListing,
-        onReviewQr,
         onPostJob,
         onManageSpecials,
         onViewPublic,
@@ -308,7 +293,6 @@ const useMyBusinessDetailsController = () => {
             onViewAllReviews,
             onViewAllJobs,
             onEditListing,
-            onReviewQr,
             onPostJob,
             onManageSpecials,
             onViewPublic,

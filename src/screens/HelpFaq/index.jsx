@@ -58,7 +58,7 @@ const FAQ_SECTIONS = [
             },
             {
                 question: "How do I leave a review?",
-                answer: "Scan the business's review QR code when you visit. This keeps reviews genuine and from real customers.",
+                answer: "Open a business page and tap Leave a Review. You can leave one review per business. To change it, delete your review and write a new one.",
             },
         ],
     },
