@@ -5,7 +5,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import colors from "../../helpers/colors"
 import { BOTTOM_BAR_HEIGHT, BOTTOM_INSET, GLOBAL_HORIZONTAL_PADDING, heightPixel } from "../../helpers/metrics"
 
-const ContentWrapper = ({ children, top_padding, bottom_padding, padding_horizontal, scrollable }) => {
+// Space between the end of a tab screen's content and the bottom tab bar.
+export const TAB_CONTENT_GAP = heightPixel(20)
+
+const ContentWrapper = ({ children, top_padding, bottom_padding, scroll_bottom_padding, padding_horizontal, scrollable }) => {
 
     const wrapper_style = [
         styles.content,
@@ -17,7 +20,7 @@ const ContentWrapper = ({ children, top_padding, bottom_padding, padding_horizon
             <ScrollView
                 contentContainerStyle={[
                     padding_horizontal ? styles.padding_horizontal : {},
-                    { paddingBottom: bottom_padding }
+                    { paddingBottom: scroll_bottom_padding }
                 ]}
                 showsVerticalScrollIndicator={false}
             >
@@ -50,6 +53,7 @@ const PrimaryLayout = ({ children, padding_horizontal = true, top = true, header
                 padding_horizontal={padding_horizontal}
                 top_padding={top_padding}
                 bottom_padding={bottom_padding}
+                scroll_bottom_padding={bottom_tab ? TAB_CONTENT_GAP : bottom_padding}
                 scrollable={scrollable}
             >
                 {children}

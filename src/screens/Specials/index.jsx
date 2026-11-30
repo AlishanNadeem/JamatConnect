@@ -4,7 +4,7 @@ import Input from "../../components/Input"
 import SpecialCard from "../../components/SpecialCard"
 import SponsoredBillboard from "../../components/SponsoredBillboard"
 import { heightPixel } from "../../helpers/metrics"
-import PrimaryLayout from "../../layouts/PrimaryLayout"
+import PrimaryLayout, { TAB_CONTENT_GAP } from "../../layouts/PrimaryLayout"
 import useSpecialsController from "./useSpecialsController"
 
 const Specials = () => {
@@ -38,6 +38,7 @@ const Specials = () => {
                     )}
                     empty={values.empty}
                     style={styles.list}
+                    contentContainerStyle={styles.list_content}
                     separator={9}
                 />
             </View>
@@ -55,5 +56,8 @@ const styles = StyleSheet.create({
     },
     list: {
         flex: 1,
+    },
+    list_content: {
+        paddingBottom: TAB_CONTENT_GAP,
     },
 })

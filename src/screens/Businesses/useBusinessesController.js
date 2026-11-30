@@ -1,6 +1,7 @@
 import { useRoute } from "@react-navigation/native"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
+import { DEFAULT_SORT } from "../../components/SortSheet"
 import { navigate } from "../../helpers/navigation"
 import { ROUTES } from "../../helpers/routes"
 import useSearch from "../../hooks/useSearch"
@@ -19,6 +20,8 @@ const useBusinessesController = () => {
     const { params } = useRoute()
     const { search, debounced, onChange } = useSearch()
     const [filters, setFilters] = useState(EMPTY_FILTERS)
+    const [sort, setSort] = useState(DEFAULT_SORT)
+    const [sort_visible, setSortVisible] = useState(false)
 
     const dispatch = useDispatch()
     const saved_business_ids = useSelector(selectSavedBusinessIds)
@@ -37,8 +40,9 @@ const useBusinessesController = () => {
         const query = {}
         if (debounced) query.search = debounced
         if (filters.category) query.category = filters.category
+        if (sort !== DEFAULT_SORT) query.sort = sort
         return query
-    }, [debounced, filters])
+    }, [debounced, filters, sort])
 
     const {
         data,
@@ -70,6 +74,18 @@ const useBusinessesController = () => {
         }))
     }, [])
 
+    const onOpenSort = useCallback(() => {
+        setSortVisible(true)
+    }, [])
+
+    const onCloseSort = useCallback(() => {
+        setSortVisible(false)
+    }, [])
+
+    const onSelectSort = useCallback((value) => {
+        setSort(value || DEFAULT_SORT)
+    }, [])
+
     const onBusinessPress = useCallback((business) => {
         navigate(ROUTES.BUSINESS_DETAILS, { _id: business._id })
     }, [])
@@ -89,6 +105,8 @@ const useBusinessesController = () => {
             filters,
             category_options,
             categories_loading,
+            sort,
+            sort_visible,
             saved_business_ids,
             is_loading: isLoading,
             refreshing: isFetching,
@@ -112,6 +130,9 @@ const useBusinessesController = () => {
             onRefresh,
             onSearchChange: onChange,
             onSelectCategory,
+            onOpenSort,
+            onCloseSort,
+            onSelectSort,
             onBusinessPress,
             onToggleSave,
         },

@@ -8,8 +8,16 @@ const useSearch = () => {
     const [debounced, setDebounced] = useState("")
 
     useEffect(() => {
+        const trimmed = search.trim()
+
+        // Emptied (e.g. with the cross): update straight away instead of waiting.
+        if (!trimmed) {
+            setDebounced("")
+            return
+        }
+
         const handler = setTimeout(() => {
-            setDebounced(search)
+            setDebounced(trimmed)
         }, delay)
 
         return () => clearTimeout(handler)

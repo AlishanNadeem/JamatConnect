@@ -42,6 +42,7 @@ const CountryPickerModal = ({ visible, onSelect, onClose }) => {
         >
             <Input
                 placeholder="Search country..."
+                icon="search"
                 value={search}
                 onChangeText={onChange}
             />

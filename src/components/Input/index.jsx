@@ -74,6 +74,10 @@ const Input = ({
 
     const togglePassword = () => setPasswordVisible(prev => !prev)
 
+    // Search bars show a cross while there is text; tapping it clears the search.
+    const show_clear = icon === "search" && Boolean(value) && !disabled
+    const clearSearch = () => onChangeText?.("")
+
     return (
         <InputLayout
             label={label}
@@ -107,6 +111,13 @@ const Input = ({
                     size={20}
                     color={colors.black}
                     onPress={togglePassword}
+                />
+            ) : show_clear ? (
+                <Icon
+                    name="x"
+                    size={20}
+                    color={colors.black}
+                    onPress={clearSearch}
                 />
             ) : icon ? (
                 <Icon

@@ -10,9 +10,11 @@ import Touchable from "../Touchable"
 
 const BusinessCard = ({ data, saved = false, onPress, onSave }) => {
 
-    const { name, category, logo_url, address, verified } = data
+    const { name, category, logo_url, address, verified, review_count = 0, average_rating = 0, live_deals_count = 0 } = data
 
     const location_label = getLocationLabel({ address })
+    // e.g. "4.6" when rated, "0" when there are no reviews yet
+    const rating_label = review_count > 0 ? Number(average_rating).toFixed(1) : "0"
 
     return (
         <View style={styles.container}>
@@ -52,6 +54,23 @@ const BusinessCard = ({ data, saved = false, onPress, onSave }) => {
                             </Row>
                         ) : null
                     }
+                    <Row align="center" gap={4} style={styles.location_row}>
+                        <Icon name="star" size={13} color={colors.yellow} />
+                        <Text size={12} color={colors.gray} lines={1} style={styles.location}>
+                            <Text size={12} weight="bold" color={colors.gray}>
+                                {rating_label}
+                            </Text>
+                            {` · ${review_count} review${review_count === 1 ? "" : "s"}`}
+                            {live_deals_count > 0 ? (
+                                <>
+                                    {" · "}
+                                    <Text size={12} weight="semibold" color={colors.danger}>
+                                        {`${live_deals_count} deal${live_deals_count === 1 ? "" : "s"}`}
+                                    </Text>
+                                </>
+                            ) : null}
+                        </Text>
+                    </Row>
                 </View>
             </Touchable>
             <Icon

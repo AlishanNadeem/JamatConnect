@@ -1,64 +1,101 @@
-import { memo, useEffect, useRef } from "react"
-import { Animated, Modal, Pressable, StyleSheet, View } from "react-native"
+import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from "@gorhom/bottom-sheet"
+import { memo, useCallback, useEffect, useRef, useState } from "react"
+import { Dimensions, Modal, StyleSheet } from "react-native"
+import { GestureHandlerRootView } from "react-native-gesture-handler"
 import colors from "../../helpers/colors"
 import { BOTTOM_INSET, heightPixel, widthPixel } from "../../helpers/metrics"
 import Text from "../Text"
 
+// Tallest the sheet may grow to; longer content (lists) scrolls inside it.
+const MAX_HEIGHT = Dimensions.get("window").height * 0.8
+
+// A real bottom sheet (@gorhom/bottom-sheet): sizes itself to its content, drags down
+// to close by the handle, and closes on backdrop tap or the Android back button.
+// It is hosted in its own Modal + GestureHandlerRootView so it works anywhere,
+// without any provider at the app root. Same props as before; initial_height is no
+// longer needed because the sheet measures its content.
 const BottomSheetModal = ({
     visible,
     onClose,
     title,
     subtitle,
     children,
-    initial_height = 300,
 }) => {
 
-    const translate_y = useRef(new Animated.Value(initial_height)).current
+    const sheet_ref = useRef(null)
+
+    // Stay mounted while the sheet animates closed.
+    const [mounted, setMounted] = useState(visible)
 
     useEffect(() => {
-        if (visible) {
-            translate_y.setValue(initial_height)
-            Animated.spring(translate_y, {
-                toValue: 0,
-                useNativeDriver: true,
-                tension: 65,
-                friction: 11,
-            }).start()
-        } else {
-            Animated.timing(translate_y, {
-                toValue: initial_height,
-                duration: 250,
-                useNativeDriver: true,
-            }).start()
-        }
+        if (visible) setMounted(true)
+        else sheet_ref.current?.close()
     }, [visible])
+
+    // Runs once the sheet has fully closed, whether by drag, backdrop tap, back
+    // button or the parent setting visible to false.
+    const handleClosed = useCallback(() => {
+        setMounted(false)
+        if (visible) onClose?.()
+    }, [visible, onClose])
+
+    const requestClose = useCallback(() => {
+        sheet_ref.current?.close()
+    }, [])
+
+    const renderBackdrop = useCallback((props) => (
+        <BottomSheetBackdrop
+            {...props}
+            appearsOnIndex={0}
+            disappearsOnIndex={-1}
+            opacity={0.75}
+            pressBehavior="close"
+        />
+    ), [])
+
+    if (!mounted) return null
 
     return (
         <Modal
-            visible={visible}
+            visible
             transparent
-            animationType="fade"
-            onRequestClose={onClose}
+            animationType="none"
+            onRequestClose={requestClose}
             statusBarTranslucent
+            navigationBarTranslucent
         >
-            <Pressable style={styles.overlay} onPress={onClose}>
-                <Animated.View style={[styles.sheet, { transform: [{ translateY: translate_y }] }]}>
-                    <Pressable>
-                        <View style={styles.handle} />
-                        {title && (
+            <GestureHandlerRootView style={styles.root}>
+                <BottomSheet
+                    ref={sheet_ref}
+                    index={0}
+                    enableDynamicSizing
+                    maxDynamicContentSize={MAX_HEIGHT}
+                    enablePanDownToClose
+                    enableContentPanningGesture={false}
+                    backdropComponent={renderBackdrop}
+                    onClose={handleClosed}
+                    backgroundStyle={styles.background}
+                    handleStyle={styles.handle_area}
+                    handleIndicatorStyle={styles.handle}
+                    keyboardBehavior="interactive"
+                    keyboardBlurBehavior="restore"
+                    android_keyboardInputMode="adjustResize"
+                >
+                    <BottomSheetView style={styles.content}>
+                        {title ? (
                             <Text size={18} weight="bold" style={styles.title} color={colors.black}>
                                 {title}
                             </Text>
-                        )}
-                        {subtitle && (
+                        ) : null}
+                        {subtitle ? (
                             <Text size={14} style={styles.subtitle} color={colors.gray}>
                                 {subtitle}
                             </Text>
-                        )}
+                        ) : null}
                         {children}
-                    </Pressable>
-                </Animated.View>
-            </Pressable>
+                    </BottomSheetView>
+                </BottomSheet>
+            </GestureHandlerRootView>
         </Modal>
     )
 }
@@ -66,27 +103,28 @@ const BottomSheetModal = ({
 export default memo(BottomSheetModal)
 
 const styles = StyleSheet.create({
-    overlay: {
+    root: {
         flex: 1,
-        backgroundColor: colors.overlay,
-        justifyContent: "flex-end",
     },
-    sheet: {
+    background: {
         backgroundColor: colors.white,
         borderTopLeftRadius: heightPixel(24),
         borderTopRightRadius: heightPixel(24),
-        paddingHorizontal: widthPixel(24),
+    },
+    handle_area: {
         paddingTop: heightPixel(12),
-        paddingBottom: BOTTOM_INSET + heightPixel(20),
-        maxHeight: "80%",
+        paddingBottom: heightPixel(20),
     },
     handle: {
         width: widthPixel(40),
         height: heightPixel(4),
         borderRadius: heightPixel(100),
         backgroundColor: colors.dark_gray,
-        alignSelf: "center",
-        marginBottom: heightPixel(20),
+    },
+    content: {
+        maxHeight: MAX_HEIGHT,
+        paddingHorizontal: widthPixel(24),
+        paddingBottom: BOTTOM_INSET + heightPixel(20),
     },
     title: {
         marginBottom: heightPixel(4),

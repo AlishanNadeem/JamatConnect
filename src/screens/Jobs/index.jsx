@@ -1,12 +1,11 @@
 import { StyleSheet, View } from "react-native"
 import FlatList from "../../components/FlatList"
-import Icon from "../../components/Icon"
 import Input from "../../components/Input"
 import JobCard from "../../components/JobCard"
-import JobFilters from "../../components/JobFilters"
-import colors from "../../helpers/colors"
-import { heightPixel, widthPixel } from "../../helpers/metrics"
-import PrimaryLayout from "../../layouts/PrimaryLayout"
+import JobFilters, { JobFilterPills } from "../../components/JobFilters"
+import SortSheet, { JOB_SORT_OPTIONS, SortBar } from "../../components/SortSheet"
+import { heightPixel } from "../../helpers/metrics"
+import PrimaryLayout, { TAB_CONTENT_GAP } from "../../layouts/PrimaryLayout"
 import useJobsController from "./useJobsController"
 
 const Jobs = () => {
@@ -16,31 +15,24 @@ const Jobs = () => {
     return (
         <PrimaryLayout bottom_tab header>
             <View style={styles.container}>
-                <View style={styles.search_row}>
-                    <View style={styles.search_input}>
-                        <Input
-                            placeholder="Search jobs"
-                            icon="search"
-                            value={values.search}
-                            onChangeText={functions.onSearchChange}
-                        />
-                    </View>
-                    <View>
-                        <Icon
-                            name="filter"
-                            size={56}
-                            color={values.has_active_filters ? colors.primary : colors.black}
-                            onPress={functions.onOpenFilters}
-                            border={values.has_active_filters ? colors.primary : colors.light_gray}
-                            space
-                            rounded="half"
-                            background={colors.white}
-                        />
-                        {values.has_active_filters ? (
-                            <View style={styles.filter_dot} />
-                        ) : null}
-                    </View>
-                </View>
+                <Input
+                    placeholder="Job title or company"
+                    icon="search"
+                    value={values.search}
+                    onChangeText={functions.onSearchChange}
+                />
+                <JobFilterPills
+                    filters={values.filter_pills}
+                    onOpen={functions.onOpenFilter}
+                />
+                <SortBar
+                    count={values.data.length}
+                    singular="job"
+                    plural="jobs"
+                    options={JOB_SORT_OPTIONS}
+                    sort={values.sort}
+                    onOpen={functions.onOpenSort}
+                />
                 <FlatList
                     data={values.data}
                     refreshing={values.refreshing}
@@ -57,16 +49,21 @@ const Jobs = () => {
                     )}
                     empty={values.empty}
                     style={styles.list}
+                    contentContainerStyle={styles.list_content}
                 />
             </View>
             <JobFilters
-                visible={values.filters_visible}
-                onClose={functions.onCloseFilters}
-                onApply={functions.onApplyFilters}
-                onReset={functions.onResetFilters}
-                filters={values.filters}
-                employment_type_options={values.employment_type_options}
-                workplace_type_options={values.workplace_type_options}
+                visible={Boolean(values.active_filter)}
+                filter={values.active_filter}
+                onClose={functions.onCloseFilter}
+                onApply={functions.onApplyFilter}
+            />
+            <SortSheet
+                visible={values.sort_visible}
+                options={JOB_SORT_OPTIONS}
+                sort={values.sort}
+                onSelect={functions.onSelectSort}
+                onClose={functions.onCloseSort}
             />
         </PrimaryLayout>
     )
@@ -80,24 +77,10 @@ const styles = StyleSheet.create({
         minHeight: heightPixel(200),
         gap: heightPixel(12),
     },
-    search_row: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: widthPixel(10),
-    },
-    search_input: {
-        flex: 1,
-    },
-    filter_dot: {
-        position: "absolute",
-        top: heightPixel(8),
-        right: widthPixel(8),
-        width: heightPixel(8),
-        height: heightPixel(8),
-        borderRadius: heightPixel(4),
-        backgroundColor: colors.primary,
-    },
     list: {
         flex: 1,
+    },
+    list_content: {
+        paddingBottom: TAB_CONTENT_GAP,
     },
 })
