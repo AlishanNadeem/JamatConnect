@@ -182,7 +182,7 @@ const DashboardTiles = ({ counts, loading, functions }) => {
     return (
         <View style={styles.tiles}>
             {[tiles.slice(0, 2), tiles.slice(2, 4)].map((row, index) => (
-                <Row key={index} gap={12}>
+                <Row key={index} gap={widthPixel(10)}>
                     {row.map(({ key, ...tile }) => (
                         <DashboardTile key={key} {...tile} loading={loading} />
                     ))}
@@ -289,7 +289,8 @@ const Home = () => {
     return (
         <PrimaryLayout bottom_tab header scrollable>
             <View style={styles.container}>
-                <GreetingCard user={user} />
+                {/* Greeting card hidden for now */}
+                {/* <GreetingCard user={user} /> */}
                 {values.billboards_loading ? (
                     <Skeleton tone="green" height={heightPixel(122)} radius={widthPixel(14)} />
                 ) : (
@@ -304,7 +305,8 @@ const Home = () => {
                     loading={values.categories_loading}
                     onPress={functions.onViewAllCategories}
                 />
-                <CommunityCard onPress={functions.onGrowCommunity} />
+                {/* Referral card hidden for now */}
+                {/* <CommunityCard onPress={functions.onGrowCommunity} /> */}
             </View>
         </PrimaryLayout>
     )
@@ -314,11 +316,11 @@ export default Home
 
 const styles = StyleSheet.create({
     container: {
-        gap: heightPixel(16),
+        gap: heightPixel(12),
         paddingTop: heightPixel(8),
     },
     tiles: {
-        gap: heightPixel(12),
+        gap: heightPixel(10),
     },
     // With the default 10px bar, matches the height of a 12-size text line so the tile does not resize.
     line_skeleton: {

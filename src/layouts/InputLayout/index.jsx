@@ -35,11 +35,11 @@ const styles = StyleSheet.create({
     input_wrapper: {
         flexDirection: "row",
         alignItems: "center",
-        paddingHorizontal: widthPixel(16),
-        height: heightPixel(56),
+        paddingHorizontal: widthPixel(14),
+        height: heightPixel(46),
         borderWidth: heightPixel(1),
         borderColor: colors.light_gray,
-        borderRadius: heightPixel(12),
+        borderRadius: heightPixel(10),
         backgroundColor: colors.white
     },
 })

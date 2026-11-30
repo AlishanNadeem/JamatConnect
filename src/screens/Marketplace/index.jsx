@@ -29,7 +29,7 @@ const Marketplace = () => {
                     <View>
                         <Icon
                             name="filter"
-                            size={56}
+                            size={46}
                             color={values.has_active_filters ? colors.primary : colors.black}
                             onPress={functions.onOpenFilters}
                             border={values.has_active_filters ? colors.primary : colors.light_gray}
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     row: {
-        gap: widthPixel(12),
-        marginBottom: heightPixel(12),
+        gap: widthPixel(10),
+        marginBottom: heightPixel(10),
     },
 })

@@ -61,7 +61,7 @@ const Dropdown = ({
                 >
                     {display_text}
                 </Text>
-                <Icon name="chevron-down" size={20} color={disabled ? colors.gray : colors.black} />
+                <Icon name="chevron-down" size={18} color={disabled ? colors.gray : colors.black} />
             </InputLayout>
 
             <DropDownModal

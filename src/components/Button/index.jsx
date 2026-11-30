@@ -9,10 +9,11 @@ import Row from '../Row';
 import Text from '../Text';
 import Touchable from '../Touchable';
 
+// md matches the input height (46) so buttons and fields line up on forms.
 const BUTTON_SIZES = {
-    sm: { height: heightPixel(40), font_size: 12, padding_horizontal: widthPixel(16) },
-    md: { height: heightPixel(52), font_size: 14, padding_horizontal: widthPixel(20) },
-    lg: { height: heightPixel(62), font_size: 22, padding_horizontal: widthPixel(24) },
+    sm: { height: heightPixel(36), font_size: 12, padding_horizontal: widthPixel(14) },
+    md: { height: heightPixel(46), font_size: 14, padding_horizontal: widthPixel(18) },
+    lg: { height: heightPixel(54), font_size: 16, padding_horizontal: widthPixel(22) },
 };
 
 const BUTTON_TYPES = {

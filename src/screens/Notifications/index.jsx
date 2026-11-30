@@ -19,7 +19,7 @@ const Notifications = () => {
                     loading={values.is_loading}
                     onRefresh={functions.onRefresh}
                     onEndReached={functions.onLoadMore}
-                    separator={12}
+                    separator={10}
                     keyExtractor={(item) => String(item?._id || item?.id)}
                     renderItem={({ item }) => (
                         <NotificationCard

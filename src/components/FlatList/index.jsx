@@ -13,7 +13,7 @@ const FlatList = ({
     refreshing = false,
     onEndReached,
     loading_more = false,
-    separator = 13,
+    separator = 10,
     empty,
     horizontal = false,
     loading = false,

@@ -108,21 +108,21 @@ const Input = ({
             {is_password_type ? (
                 <Icon
                     name={is_password_visible ? "eye-off" : "eye"}
-                    size={20}
+                    size={18}
                     color={colors.black}
                     onPress={togglePassword}
                 />
             ) : show_clear ? (
                 <Icon
                     name="x"
-                    size={20}
+                    size={18}
                     color={colors.black}
                     onPress={clearSearch}
                 />
             ) : icon ? (
                 <Icon
                     {...(typeof icon === "string" ? { name: icon } : { source: icon })}
-                    size={20}
+                    size={18}
                     color={colors.black}
                     onPress={onIconPress}
                 />
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontFamily: fonts.primary.regular,
         color: colors.black,
-        fontSize: font(14)
+        fontSize: font(13)
     },
     input_textarea: {
         height: "100%",

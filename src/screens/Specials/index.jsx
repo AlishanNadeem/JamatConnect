@@ -45,7 +45,7 @@ const Specials = () => {
                     empty={values.empty}
                     style={styles.list}
                     contentContainerStyle={styles.list_content}
-                    separator={9}
+                    separator={10}
                 />
             </View>
         </PrimaryLayout>

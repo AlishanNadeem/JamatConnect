@@ -15,7 +15,7 @@ const FONT_FAMILY = {
 
 const Text = ({
     children,
-    size = 14,
+    size = 13,
     weight = 'regular',
     color = colors.black,
     align = 'left',

@@ -151,6 +151,6 @@ const styles = StyleSheet.create({
         flex: 1,
         fontFamily: fonts.primary.regular,
         color: colors.black,
-        fontSize: font(14),
+        fontSize: font(13),
     },
 })
