@@ -116,25 +116,21 @@ const CountUp = ({ value, ...props }) => {
 
 const plural = (count, one, many) => (count === 1 ? one : many)
 
+// Matches prototype .dtile: icon on top, label + count below, compact min-height card.
 const DashboardTile = ({ icon, label, count, caption, loading, onPress }) => (
-    <Row align="center" justify="center" gap={8} onPress={onPress} style={styles.tile}>
-        <Icon
-            name={icon}
-            size={40}
-            space
-            rounded="half"
-            background={colors.lightest_primary}
-            color={colors.primary}
-        />
+    <Row align="flex-start" justify="space-between" gap={6} onPress={onPress} style={styles.tile}>
+        <View style={styles.tile_icon}>
+            <Icon name={icon} size={18} color={colors.primary} />
+        </View>
         <View style={styles.tile_text}>
-            <Text size={13} weight="bold" align="center" lines={1}>
+            <Text size={14} weight="bold" lines={1}>
                 {label}
             </Text>
             {loading ? (
                 <Skeleton width="55%" style={styles.line_skeleton} />
             ) : (
-                <Text size={11} color={colors.gray} align="center" lines={2}>
-                    <CountUp value={count} size={11} weight="bold" color={colors.primary} />
+                <Text size={11} color={colors.gray} lines={1}>
+                    <CountUp value={count} size={11} color={colors.gray} />
                     {" "}{caption}
                 </Text>
             )}
@@ -144,13 +140,14 @@ const DashboardTile = ({ icon, label, count, caption, loading, onPress }) => (
 
 const DashboardTiles = ({ counts, loading, functions }) => {
 
+    // Captions match the prototype home dashboard copy.
     const tiles = [
         {
             key: "specials",
             icon: "tag",
             label: "Specials",
             count: counts.specials,
-            caption: plural(counts.specials, "deal available", "deals available"),
+            caption: plural(counts.specials, "deal near you", "deals near you"),
             onPress: functions.onViewAllSpecials,
         },
         {
@@ -158,7 +155,7 @@ const DashboardTiles = ({ counts, loading, functions }) => {
             icon: "store",
             label: "Businesses",
             count: counts.businesses,
-            caption: plural(counts.businesses, "business", "businesses"),
+            caption: "nearby",
             onPress: functions.onViewAllBusinesses,
         },
         {
@@ -166,7 +163,7 @@ const DashboardTiles = ({ counts, loading, functions }) => {
             icon: "briefcase",
             label: "Jobs",
             count: counts.jobs,
-            caption: plural(counts.jobs, "open role", "open roles"),
+            caption: plural(counts.jobs, "role", "roles"),
             onPress: functions.onViewAllJobs,
         },
         {
@@ -329,19 +326,26 @@ const styles = StyleSheet.create({
     tile: {
         flex: 1,
         flexBasis: 0,
-        aspectRatio: 1.15,
         width: "auto",
+        minHeight: heightPixel(80),
         flexDirection: "column",
         backgroundColor: colors.white,
         borderWidth: heightPixel(1),
         borderColor: colors.light_gray,
         borderRadius: widthPixel(14),
-        paddingHorizontal: widthPixel(10),
-        paddingVertical: heightPixel(10),
+        paddingHorizontal: widthPixel(13),
+        paddingVertical: heightPixel(12),
+    },
+    tile_icon: {
+        width: heightPixel(34),
+        height: heightPixel(34),
+        borderRadius: widthPixel(10),
+        backgroundColor: colors.lightest_primary,
+        alignItems: "center",
+        justifyContent: "center",
     },
     tile_text: {
-        alignItems: "center",
-        gap: heightPixel(2),
+        gap: heightPixel(1),
     },
     browse_tile: {
         backgroundColor: colors.white,
