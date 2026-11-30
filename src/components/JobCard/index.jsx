@@ -45,16 +45,9 @@ const JobCard = ({ data, saved = false, onPress, onSave }) => {
                     background={colors.background}
                 />
                 <View style={styles.content}>
-                    <Row align="center" justify="space-between" gap={8} style={styles.title_row}>
-                        <Text size={15} weight="bold" lines={1} style={styles.title}>
-                            {title}
-                        </Text>
-                        {closed ? (
-                            <Badge type="dot" label="Closed" mode="danger" />
-                        ) : applied ? (
-                            <Badge type="dot" label="Applied" mode="muted" />
-                        ) : null}
-                    </Row>
+                    <Text size={15} weight="bold" lines={1}>
+                        {title}
+                    </Text>
                     {
                         business?.name ? (
                             <Text size={12} weight="semibold" color={colors.primary} lines={1}>
@@ -80,11 +73,27 @@ const JobCard = ({ data, saved = false, onPress, onSave }) => {
                     </Row>
                 </View>
             </View>
-            {posted_at || onSave ? (
+            {posted_at || onSave || closed || applied ? (
                 <View style={styles.footer}>
-                    <Text size={11} color={colors.gray}>
+                    <Text size={11} color={colors.gray} lines={1} style={styles.posted}>
                         {posted_at ? `Posted ${posted_at}` : ""}
                     </Text>
+                    {/* Status sits in the footer, before Save, so the title line stays clean. */}
+                    {closed ? (
+                        <Row align="center" gap={4} style={styles.status}>
+                            <Icon name="circle-x" size={13} color={colors.danger} />
+                            <Text size={12} weight="semibold" color={colors.danger}>
+                                Closed
+                            </Text>
+                        </Row>
+                    ) : applied ? (
+                        <Row align="center" gap={4} style={styles.status}>
+                            <Icon name="circle-check" size={13} color={colors.primary} />
+                            <Text size={12} weight="semibold" color={colors.primary}>
+                                Applied
+                            </Text>
+                        </Row>
+                    ) : null}
                     {onSave ? (
                         <Touchable onPress={onSave} style={styles.save}>
                             <Icon
@@ -125,7 +134,6 @@ const styles = StyleSheet.create({
     footer: {
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-between",
         marginTop: heightPixel(10),
         paddingTop: heightPixel(8),
         borderTopWidth: heightPixel(1),
@@ -138,11 +146,12 @@ const styles = StyleSheet.create({
         paddingVertical: heightPixel(2),
         paddingLeft: widthPixel(8),
     },
-    title_row: {
-        width: "100%",
-    },
-    title: {
+    posted: {
         flex: 1,
+    },
+    status: {
+        width: "auto",
+        paddingLeft: widthPixel(8),
     },
     meta_row: {
         width: "auto",

@@ -7,6 +7,7 @@ import { font } from "../../helpers/metrics"
 const FONT_FAMILY = {
     primary: {
         regular: fonts.primary.regular,
+        medium: fonts.primary.medium,
         semibold: fonts.primary.semibold,
         bold: fonts.primary.bold,
     }

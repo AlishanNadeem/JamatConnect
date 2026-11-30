@@ -3,35 +3,23 @@
   "data": [
     {
       "path": "src/assets/fonts/index.js",
-      "sha1": "5613cb4986f9a1d628bcec3162a85c9257409d5c"
+      "sha1": "cfb1ff17ba0b1bbc312fec35369f1898157142da"
     },
     {
-      "path": "src/assets/fonts/LexendDeca-Bold.ttf",
-      "sha1": "e104ea217520eac2deafd9e17a7142bc3d34a994"
+      "path": "src/assets/fonts/PlusJakartaSans-Bold.ttf",
+      "sha1": "606f1b32433c9b6902d97c657f9b3a2f89bab582"
     },
     {
-      "path": "src/assets/fonts/LexendDeca-Medium.ttf",
-      "sha1": "99aabd50ff0527c066a3c64b253b2ddeec643f8f"
+      "path": "src/assets/fonts/PlusJakartaSans-Medium.ttf",
+      "sha1": "c328c76cab7078b89d925d73809f03c12a00143a"
     },
     {
-      "path": "src/assets/fonts/LexendDeca-Regular.ttf",
-      "sha1": "6f49970e1777a4f736e745311df319a58c5cf144"
+      "path": "src/assets/fonts/PlusJakartaSans-Regular.ttf",
+      "sha1": "ea07d33f23fb6c4856a642d035c463dc99a7f88a"
     },
     {
-      "path": "src/assets/fonts/LexendDeca-SemiBold.ttf",
-      "sha1": "60141a9b4161683af73e7c67820757207f2fc76d"
-    },
-    {
-      "path": "src/assets/fonts/Montserrat-Bold.ttf",
-      "sha1": "be7c1438070ab637e11716915e4e50903726dcc8"
-    },
-    {
-      "path": "src/assets/fonts/Montserrat-Medium.ttf",
-      "sha1": "77f3553415d858c653baea45aacab20196776334"
-    },
-    {
-      "path": "src/assets/fonts/Montserrat-Regular.ttf",
-      "sha1": "ec13ef1f2c99f8780d6f2eb3f9f27ef89f30161b"
+      "path": "src/assets/fonts/PlusJakartaSans-SemiBold.ttf",
+      "sha1": "576ccf10be11652fc309f3682a327a98847c596e"
     }
   ]
 }
