@@ -7,7 +7,7 @@ const colors = {
     light_primary: "#4FAE68",
     lightest_primary: "#DCEFE2",
     dark_primary: "#124E2A",
-    gray: "#9CA3AF",
+    gray: "#6B7280", // 4.8:1 on white, readable for small text (was #9CA3AF, 2.5:1)
     light_gray: "#DFDFDF",
     dark_gray: "#585858",
     overlay: "rgba(0, 0, 0, 0.75)",

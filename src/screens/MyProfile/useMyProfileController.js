@@ -48,6 +48,10 @@ const useMyProfileController = () => {
         navigate(ROUTES.ABOUT_US)
     }, [])
 
+    const onHelpFaq = useCallback(() => {
+        navigate(ROUTES.HELP_FAQ)
+    }, [])
+
     const onContactUs = useCallback(() => {
         navigate(ROUTES.CONTACT_US)
     }, [])
@@ -89,6 +93,7 @@ const useMyProfileController = () => {
             onConnect,
             onChangePassword,
             onAboutUs,
+            onHelpFaq,
             onContactUs,
             onPrivacyPolicy,
             onTermsAndConditions,

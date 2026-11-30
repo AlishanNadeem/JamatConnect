@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native"
 import ProfileHeader from "../../components/ProfileHeader"
-import ProfileMenuItem from "../../components/ProfileMenuItem"
+import ProfileMenuItem, { MENU_ICON_SIZE, MENU_ROW_GAP, MENU_ROW_PADDING } from "../../components/ProfileMenuItem"
+import Text from "../../components/Text"
 import colors from "../../helpers/colors"
 import { heightPixel, widthPixel } from "../../helpers/metrics"
 import PrimaryLayout from "../../layouts/PrimaryLayout"
@@ -14,6 +15,20 @@ const MenuCard = ({ children }) => (
 
 const MenuDivider = () => <View style={styles.divider} />
 
+// Small grey heading above each group of rows.
+const MenuSection = ({ title, children }) => (
+    <View style={styles.section}>
+        {title ? (
+            <Text size={11} weight="semibold" color={colors.gray} style={styles.section_title}>
+                {title}
+            </Text>
+        ) : null}
+        <MenuCard>
+            {children}
+        </MenuCard>
+    </View>
+)
+
 const MyProfile = () => {
 
     const { functions } = useMyProfileController()
@@ -23,7 +38,7 @@ const MyProfile = () => {
             <View style={styles.container}>
                 <ProfileHeader />
 
-                <MenuCard>
+                <MenuSection title="GENERAL">
                     <ProfileMenuItem
                         icon="shopping-cart"
                         label="Marketplace"
@@ -53,28 +68,36 @@ const MyProfile = () => {
                         label="Referrals"
                         onPress={functions.onReferrals}
                     />
-                </MenuCard>
+                </MenuSection>
 
-                <MenuCard>
+                <MenuSection title="COMMUNITY">
                     <ProfileMenuItem
                         icon="users"
                         label="Connect"
                         badge="SOON"
                         onPress={functions.onConnect}
                     />
-                    <MenuDivider />
+                </MenuSection>
+
+                <MenuSection title="SECURITY">
                     <ProfileMenuItem
                         icon="lock-keyhole"
                         label="Change Password"
                         onPress={functions.onChangePassword}
                     />
-                </MenuCard>
+                </MenuSection>
 
-                <MenuCard>
+                <MenuSection title="SUPPORT">
                     <ProfileMenuItem
                         icon="info"
                         label="About Us"
                         onPress={functions.onAboutUs}
+                    />
+                    <MenuDivider />
+                    <ProfileMenuItem
+                        icon="circle-help"
+                        label="Help & FAQ"
+                        onPress={functions.onHelpFaq}
                     />
                     <MenuDivider />
                     <ProfileMenuItem
@@ -94,9 +117,9 @@ const MyProfile = () => {
                         label="Terms & Conditions"
                         onPress={functions.onTermsAndConditions}
                     />
-                </MenuCard>
+                </MenuSection>
 
-                <MenuCard>
+                <MenuSection>
                     <ProfileMenuItem
                         icon="log-out"
                         label="Log Out"
@@ -104,7 +127,7 @@ const MyProfile = () => {
                         color="danger"
                         arrow={false}
                     />
-                </MenuCard>
+                </MenuSection>
             </View>
         </PrimaryLayout>
     )
@@ -123,9 +146,18 @@ const styles = StyleSheet.create({
         borderColor: colors.light_gray,
         overflow: "hidden",
     },
+    section: {
+        gap: heightPixel(8),
+    },
+    section_title: {
+        letterSpacing: 0.6,
+        paddingHorizontal: widthPixel(4),
+    },
+    // Starts under the label (not the icon) and stops in line with the chevrons.
     divider: {
         height: heightPixel(1),
         backgroundColor: colors.light_gray,
-        marginHorizontal: widthPixel(16),
+        marginLeft: widthPixel(MENU_ROW_PADDING + MENU_ROW_GAP) + heightPixel(MENU_ICON_SIZE),
+        marginRight: widthPixel(MENU_ROW_PADDING),
     },
 })

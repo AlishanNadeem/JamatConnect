@@ -26,6 +26,7 @@ import SpecialDetails from "../../screens/SpecialDetails"
 import VerifyRedemption from "../../screens/VerifyRedemption"
 import WriteReview from "../../screens/WriteReview"
 import AboutUs from "../../screens/AboutUs"
+import HelpFaq from "../../screens/HelpFaq"
 import ChangePassword from "../../screens/ChangePassword"
 import ContactUs from "../../screens/ContactUs"
 import EditProfile from "../../screens/EditProfile"
@@ -75,6 +76,7 @@ const AppStackNavigator = () => {
             <Stack.Screen name={ROUTES.MARKETPLACE_DETAILS} component={MarketplaceDetails} options={ROUTES_OPTIONS[ROUTES.MARKETPLACE_DETAILS]} />
             <Stack.Screen name={ROUTES.CATEGORIES} component={Categories} options={ROUTES_OPTIONS[ROUTES.CATEGORIES]} />
             <Stack.Screen name={ROUTES.ABOUT_US} component={AboutUs} options={ROUTES_OPTIONS[ROUTES.ABOUT_US]} />
+            <Stack.Screen name={ROUTES.HELP_FAQ} component={HelpFaq} options={ROUTES_OPTIONS[ROUTES.HELP_FAQ]} />
             <Stack.Screen name={ROUTES.TERMS_AND_CONDITIONS} component={TermsAndConditions} options={ROUTES_OPTIONS[ROUTES.TERMS_AND_CONDITIONS]} />
             <Stack.Screen name={ROUTES.PRIVACY_POLICY} component={PrivacyPolicy} options={ROUTES_OPTIONS[ROUTES.PRIVACY_POLICY]} />
             <Stack.Screen name={ROUTES.CONTACT_US} component={ContactUs} options={ROUTES_OPTIONS[ROUTES.CONTACT_US]} />

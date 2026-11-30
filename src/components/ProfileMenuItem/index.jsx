@@ -8,35 +8,35 @@ import Text from "../Text"
 
 const THEME = {
     default: {
-        background: colors.lightest_primary,
         color: colors.primary,
         text_color: colors.black,
     },
     danger: {
-        background: colors.light_danger,
         color: colors.danger,
         text_color: colors.danger,
     },
 }
+
+// Slim settings-style row: plain line icon, medium label, small chevron.
+export const MENU_ICON_SIZE = 20
+export const MENU_ROW_PADDING = 16
+export const MENU_ROW_GAP = 14
 
 const ProfileMenuItem = ({ icon, label, badge, onPress, arrow = true, color = "default" }) => {
 
     const theme = THEME[color] ?? THEME.default
 
     return (
-        <Row align="center" gap={12} onPress={onPress} style={styles.container}>
+        <Row align="center" gap={widthPixel(MENU_ROW_GAP)} onPress={onPress} style={styles.container}>
             <Icon
-                background={theme.background}
-                space
                 name={icon}
-                size={40}
-                rounded="half"
+                size={MENU_ICON_SIZE}
                 color={theme.color}
             />
             <View style={styles.label}>
                 <Text
-                    size={16}
-                    weight="semibold"
+                    size={14}
+                    weight="medium"
                     color={theme.text_color}
                     lines={1}
                     style={styles.label_text}
@@ -52,7 +52,7 @@ const ProfileMenuItem = ({ icon, label, badge, onPress, arrow = true, color = "d
                 ) : null}
             </View>
             {arrow ? (
-                <Icon name="chevron-right" size={20} color={colors.gray} />
+                <Icon name="chevron-right" size={16} color={colors.gray} />
             ) : null}
         </Row>
     )
@@ -62,8 +62,8 @@ export default memo(ProfileMenuItem)
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: widthPixel(16),
-        paddingVertical: heightPixel(16),
+        paddingHorizontal: widthPixel(MENU_ROW_PADDING),
+        paddingVertical: heightPixel(13),
     },
     label: {
         flex: 1,
