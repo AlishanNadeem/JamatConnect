@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native"
+import Avatar from "../../components/Avatar"
 import Button from "../../components/Button"
 import Icon from "../../components/Icon"
 import ImagePickerModal from "../../components/ImagePickerModal"
@@ -21,7 +22,7 @@ const EditProfile = () => {
                     <View style={styles.fields}>
                         <View style={styles.icon_wrapper}>
                             <View>
-                                <Icon rounded={"full"} source={typeof values?.formik?.values?.image == "object" ? values?.formik?.values?.image : { uri: values?.formik?.values?.image }} size={81} resize="cover" />
+                                <Avatar source={typeof values?.formik?.values?.image == "object" ? values?.formik?.values?.image : { uri: values?.formik?.values?.image }} name={values?.formik?.values?.name} size={81} />
                                 <View style={styles.avatar_edit}>
                                     <Icon
                                         name="circle-plus"

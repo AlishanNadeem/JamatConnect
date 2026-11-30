@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native"
 import colors from "../../helpers/colors"
 import { formatDate } from "../../helpers/date"
 import { heightPixel, widthPixel } from "../../helpers/metrics"
+import Avatar from "../Avatar"
 import Icon from "../Icon"
 import Row from "../Row"
 import Text from "../Text"
@@ -20,11 +21,10 @@ const UserCard = ({ data, date_label, date_options = {}, onChat, onCall, onEmail
 
     return (
         <Row align="center" gap={14} style={styles.container}>
-            <Icon
-                rounded="full"
+            <Avatar
                 source={{ uri: image_url }}
+                name={name}
                 size={52}
-                resize="cover"
                 border={colors.white}
             />
             <View style={styles.content}>

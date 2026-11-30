@@ -6,6 +6,7 @@ import { heightPixel, widthPixel } from "../../helpers/metrics"
 import { navigate } from "../../helpers/navigation"
 import { ROUTES } from "../../helpers/routes"
 import { selectUser } from "../../redux/selectors"
+import Avatar from "../Avatar"
 import Icon from "../Icon"
 import Row from "../Row"
 import Text from "../Text"
@@ -20,7 +21,7 @@ const ProfileHeader = () => {
 
     return (
         <Row align="center" gap={14} style={styles.container}>
-            <Icon rounded="full" source={{ uri: user?.image_url }} size={72} resize="cover" border={colors.white} />
+            <Avatar source={{ uri: user?.image_url }} name={user?.name} size={72} border={colors.white} />
             <View style={styles.content}>
                 <Text size={20} weight="bold" lines={1}>
                     {user?.name}

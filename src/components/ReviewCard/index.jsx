@@ -3,18 +3,20 @@ import { StyleSheet, View } from "react-native"
 import colors from "../../helpers/colors"
 import { formatDate } from "../../helpers/date"
 import { heightPixel, widthPixel } from "../../helpers/metrics"
+import Avatar from "../Avatar"
 import Icon from "../Icon"
 import Row from "../Row"
+import StarIcon from "../StarIcon"
 import Text from "../Text"
 
 export const Stars = ({ rating, size = 14 }) => (
     <Row align="center" gap={2} style={styles.stars}>
         {[1, 2, 3, 4, 5].map((value) => (
-            <Icon
+            <StarIcon
                 key={value}
-                name="star"
                 size={size}
                 color={value <= rating ? colors.yellow : colors.light_gray}
+                filled={value <= rating}
             />
         ))}
     </Row>
@@ -27,12 +29,10 @@ const ReviewCard = ({ data, background = colors.white }) => {
     return (
         <View style={[styles.container, { backgroundColor: background }]}>
             <Row align="center" gap={10}>
-                <Icon
-                    rounded="full"
+                <Avatar
                     source={{ uri: image_url }}
+                    name={name}
                     size={40}
-                    resize="cover"
-                    background={colors.background}
                 />
                 <View style={styles.meta}>
                     <Text size={14} weight="semibold" lines={1}>

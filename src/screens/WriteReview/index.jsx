@@ -4,6 +4,7 @@ import Icon from "../../components/Icon"
 import Input from "../../components/Input"
 import KeyboardAvoidingWrapper from "../../components/KeyboardAvoidingWrapper"
 import Row from "../../components/Row"
+import StarIcon from "../../components/StarIcon"
 import Text from "../../components/Text"
 import colors from "../../helpers/colors"
 import { heightPixel, widthPixel } from "../../helpers/metrics"
@@ -78,11 +79,11 @@ const WriteReview = () => {
                         </Text>
                         <Row align="center" justify="center" gap={8}>
                             {[1, 2, 3, 4, 5].map((value) => (
-                                <Icon
+                                <StarIcon
                                     key={value}
-                                    name="star"
                                     size={36}
                                     color={value <= values.rating ? colors.yellow : colors.light_gray}
+                                    filled={value <= values.rating}
                                     onPress={() => functions.onSelectRating(value)}
                                 />
                             ))}

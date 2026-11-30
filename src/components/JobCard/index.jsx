@@ -48,20 +48,17 @@ const JobCard = ({ data, saved = false, onPress, onSave }) => {
                     <Text size={15} weight="bold" lines={1}>
                         {title}
                     </Text>
-                    {
-                        business?.name ? (
-                            <Text size={12} weight="semibold" color={colors.primary} lines={1}>
-                                {business?.name}
-                            </Text>
-                        ) : null
-                    }
-                    {location ? (
-                        <Row align="center" gap={4} style={styles.location_row}>
-                            <Icon name="map-pin" size={13} color={colors.gray} />
-                            <Text size={12} color={colors.gray} lines={1} style={styles.location}>
-                                {location}
-                            </Text>
-                        </Row>
+                    {/* Business and location share one line: "Business · Location". */}
+                    {business?.name || location ? (
+                        <Text size={12} color={colors.gray} lines={1}>
+                            {business?.name ? (
+                                <Text size={12} weight="semibold" color={colors.primary}>
+                                    {business.name}
+                                </Text>
+                            ) : null}
+                            {business?.name && location ? " · " : ""}
+                            {location || ""}
+                        </Text>
                     ) : null}
                     <Row align="center" gap={10} style={styles.meta_row}>
                         {employment_type_label ? (
@@ -158,12 +155,5 @@ const styles = StyleSheet.create({
         maxWidth: "100%",
         marginTop: heightPixel(2),
         flexWrap: "wrap",
-    },
-    location_row: {
-        flex: 1,
-        width: "auto",
-    },
-    location: {
-        flexShrink: 1,
     },
 })

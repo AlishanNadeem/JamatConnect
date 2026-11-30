@@ -8,6 +8,7 @@ import Skeleton from "../../components/Skeleton"
 import Text from "../../components/Text"
 import SponsoredBillboard from "../../components/SponsoredBillboard"
 import { APP_NAME } from "../../config/env"
+import Avatar from "../../components/Avatar"
 import colors from "../../helpers/colors"
 import { formatDate } from "../../helpers/date"
 import { getGreeting } from "../../helpers/general"
@@ -35,11 +36,10 @@ const GreetingCard = ({ user }) => {
 
             <Row align="center" gap={14} style={styles.content}>
                 <View style={styles.avatar}>
-                    <Icon
-                        rounded="full"
+                    <Avatar
                         source={{ uri: user?.image_url }}
+                        name={user?.name}
                         size={64}
-                        resize="cover"
                         border={colors.white}
                     />
                 </View>

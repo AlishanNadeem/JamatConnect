@@ -6,6 +6,7 @@ import Icon from "../../components/Icon"
 import ImageGallery from "../../components/ImageGallery"
 import Row from "../../components/Row"
 import Text from "../../components/Text"
+import Avatar from "../../components/Avatar"
 import colors from "../../helpers/colors"
 import { formatDate } from "../../helpers/date"
 import { GLOBAL_HORIZONTAL_PADDING, heightPixel, widthPixel } from "../../helpers/metrics"
@@ -108,12 +109,10 @@ const MarketplaceDetails = () => {
                             Seller Info
                         </Text>
                         <Row align="center" gap={12}>
-                            <Icon
-                                rounded="full"
+                            <Avatar
                                 source={{ uri: values.data.user.image_url }}
+                                name={values.data.user.name}
                                 size={44}
-                                resize="cover"
-                                background={colors.white}
                             />
                             <View style={styles.seller_info}>
                                 <Text size={15} weight="semibold">
