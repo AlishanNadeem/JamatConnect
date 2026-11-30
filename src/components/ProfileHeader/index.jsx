@@ -7,9 +7,10 @@ import { navigate } from "../../helpers/navigation"
 import { ROUTES } from "../../helpers/routes"
 import { selectUser } from "../../redux/selectors"
 import Avatar from "../Avatar"
+import Badge from "../Badge"
 import Icon from "../Icon"
-import Row from "../Row"
 import Text from "../Text"
+import Touchable from "../Touchable"
 
 const ProfileHeader = () => {
 
@@ -20,18 +21,36 @@ const ProfileHeader = () => {
     }, [])
 
     return (
-        <Row align="center" gap={14} style={styles.container}>
-            <Avatar source={{ uri: user?.image_url }} name={user?.name} size={72} border={colors.white} />
-            <View style={styles.content}>
-                <Text size={20} weight="bold" lines={1}>
-                    {user?.name}
-                </Text>
-                <Text size={14} color={colors.gray} lines={1}>
-                    {user?.email}
-                </Text>
+        <Touchable onPress={onEditPress} style={styles.container}>
+            <View style={styles.avatar_ring}>
+                <Avatar
+                    source={{ uri: user?.image_url }}
+                    name={user?.name}
+                    size={56}
+                />
             </View>
-            <Icon space name="square-pen" size={40} color={colors.primary} background={colors.background} rounded={"half"} border={colors.light_gray} onPress={onEditPress} />
-        </Row>
+
+            <View style={styles.content}>
+                <Text size={17} weight="bold" lines={1}>
+                    {user?.name || "Member"}
+                </Text>
+                {user?.email ? (
+                    <Text size={13} color={colors.gray} lines={1} style={styles.email}>
+                        {user.email}
+                    </Text>
+                ) : null}
+                <Badge label="Free plan" mode="light_primary" style={styles.plan_badge} />
+            </View>
+
+            <Icon
+                name="pencil"
+                size={36}
+                space
+                color={colors.primary}
+                background={colors.lightest_primary}
+                rounded="half"
+            />
+        </Touchable>
     )
 }
 
@@ -39,15 +58,31 @@ export default memo(ProfileHeader)
 
 const styles = StyleSheet.create({
     container: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: widthPixel(12),
         backgroundColor: colors.white,
-        paddingHorizontal: widthPixel(16),
-        paddingVertical: heightPixel(16),
+        paddingHorizontal: widthPixel(14),
+        paddingVertical: heightPixel(14),
         borderRadius: heightPixel(16),
         borderWidth: heightPixel(1),
         borderColor: colors.light_gray,
         overflow: "hidden",
     },
+    avatar_ring: {
+        padding: heightPixel(3),
+        borderRadius: heightPixel(32),
+        backgroundColor: colors.lightest_primary,
+    },
     content: {
         flex: 1,
-    }
+        gap: heightPixel(2),
+        minWidth: 0,
+    },
+    email: {
+        marginTop: heightPixel(1),
+    },
+    plan_badge: {
+        marginTop: heightPixel(6),
+    },
 })

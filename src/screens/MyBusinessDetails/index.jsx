@@ -165,32 +165,21 @@ const MyBusinessDetails = () => {
                     </Row>
 
                     {values.today_status ? (
-                        <Row
-                            align="center"
-                            gap={12}
-                            style={[
-                                styles.open_status,
-                                { backgroundColor: values.today_status.background },
-                            ]}
-                        >
-                            <Icon
-                                name={values.today_status.icon}
-                                size={36}
-                                space
-                                rounded="half"
-                                background={colors.white}
-                                color={values.today_status.color}
+                        <Row align="center" gap={6} style={styles.open_status}>
+                            <View
+                                style={[
+                                    styles.open_dot,
+                                    { backgroundColor: values.today_status.color },
+                                ]}
                             />
-                            <View style={styles.open_status_text}>
-                                <Text size={14} weight="bold" color={values.today_status.color}>
-                                    {values.today_status.label}
+                            <Text size={13} weight="semibold" color={values.today_status.color}>
+                                {values.today_status.label}
+                            </Text>
+                            {values.today_status.subtitle ? (
+                                <Text size={13} color={colors.gray}>
+                                    · {values.today_status.subtitle}
                                 </Text>
-                                {values.today_status.subtitle ? (
-                                    <Text size={12} color={colors.dark_gray}>
-                                        {values.today_status.subtitle}
-                                    </Text>
-                                ) : null}
-                            </View>
+                            ) : null}
                         </Row>
                     ) : null}
                 </View>
@@ -463,14 +452,13 @@ const styles = StyleSheet.create({
         marginTop: heightPixel(2),
     },
     open_status: {
-        width: "100%",
-        paddingHorizontal: widthPixel(12),
-        paddingVertical: heightPixel(12),
-        borderRadius: heightPixel(14),
+        width: "auto",
+        marginTop: heightPixel(2),
     },
-    open_status_text: {
-        flex: 1,
-        gap: heightPixel(2),
+    open_dot: {
+        width: heightPixel(7),
+        height: heightPixel(7),
+        borderRadius: heightPixel(4),
     },
     stats_row: {
         flexDirection: "row",

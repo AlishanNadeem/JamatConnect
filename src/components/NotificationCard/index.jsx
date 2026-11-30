@@ -15,6 +15,7 @@ const TYPE_CONFIG = {
     marketplace_expiry_reminder: { icon: "alarm-clock", background: colors.light_warning, color: colors.warning },
     business_approved: { icon: "badge-check", background: colors.light_success, color: colors.success },
     business_rejected: { icon: "circle-x", background: colors.light_danger, color: colors.danger },
+    business_review: { icon: "star", background: colors.light_warning, color: colors.warning },
     daily_gesture: { icon: "sparkles", background: colors.lightest_primary, color: colors.primary },
     general: { icon: "bell", background: colors.lightest_primary, color: colors.primary },
 }
