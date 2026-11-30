@@ -1,51 +1,106 @@
 import { useEffect, useRef } from "react"
-import { Animated, Image, Modal, StyleSheet, View } from "react-native"
-import images from "../../assets/images"
+import { Animated, Modal, StyleSheet, View } from "react-native"
 import colors from "../../helpers/colors"
-import { GLOBAL_HORIZONTAL_PADDING, heightPixel, SCREEN_HEIGHT, SCREEN_WIDTH, widthPixel } from "../../helpers/metrics"
+import { GLOBAL_HORIZONTAL_PADDING, heightPixel, widthPixel } from "../../helpers/metrics"
 import Button from "../Button"
 import Icon from "../Icon"
+import Row from "../Row"
 import Text from "../Text"
 
-const GlobalModal = ({ visible, type, title, button_text = "Ok", message, onOk, onYes, onNo }) => {
+const MODAL_THEME = {
+    info: {
+        icon: "circle-check",
+        icon_color: colors.primary,
+        icon_background: colors.lightest_primary,
+    },
+    confirm: {
+        icon: "alert-circle",
+        icon_color: colors.warning,
+        icon_background: colors.light_warning,
+    },
+}
+
+const GlobalModal = ({ visible, type = "info", title, button_text = "OK", message, onOk, onYes, onNo }) => {
 
     const scale_animation = useRef(new Animated.Value(0)).current
+    const fade_animation = useRef(new Animated.Value(0)).current
+    const theme = MODAL_THEME[type] || MODAL_THEME.info
 
     useEffect(() => {
-        if (visible) {
-            scale_animation.setValue(0)
+        if (!visible) return
+
+        scale_animation.setValue(0.92)
+        fade_animation.setValue(0)
+
+        Animated.parallel([
+            Animated.timing(fade_animation, {
+                toValue: 1,
+                duration: 180,
+                useNativeDriver: true,
+            }),
             Animated.spring(scale_animation, {
                 toValue: 1,
                 useNativeDriver: true,
-                tension: 30,
-                friction: 10,
-            }).start()
-        }
-    }, [visible])
+                tension: 68,
+                friction: 9,
+            }),
+        ]).start()
+    }, [fade_animation, scale_animation, visible])
 
     return (
-        <Modal visible={visible} animationType="fade" statusBarTranslucent transparent>
-            <View style={styles.overlay}>
-                <Animated.View style={[styles.container, { transform: [{ scale: scale_animation }] }]}>
-                    <Icon name={type === "info" ? "circle-check" : "alert-circle"} size={60} color={type === "info" ? colors.dark_primary : colors.danger} />
-                    <View style={styles.content}>
-                        {title && <Text size={26} weight="bold" align="center" color={colors.black}>{title}</Text>}
-                        {message && <Text size={16} align="center" color={colors.black}>{message}</Text>}
-                    </View>
-                    <View style={styles.row}>
+        <Modal visible={visible} animationType="none" statusBarTranslucent transparent>
+            <Animated.View style={[styles.overlay, { opacity: fade_animation }]}>
+                <Animated.View
+                    style={[
+                        styles.container,
                         {
-                            type === "info" ?
-                                <Button onPress={onOk}>{button_text}</Button>
-                                :
-                                <>
-                                    <Button onPress={onYes}>Yes</Button>
-                                    <Button onPress={onNo} type="black">No</Button>
-                                </>
-                        }
+                            opacity: fade_animation,
+                            transform: [{ scale: scale_animation }],
+                        },
+                    ]}
+                >
+                    <View style={[styles.icon_wrap, { backgroundColor: theme.icon_background }]}>
+                        <Icon
+                            name={theme.icon}
+                            size={28}
+                            color={theme.icon_color}
+                        />
                     </View>
+
+                    <View style={styles.content}>
+                        {title ? (
+                            <Text size={18} weight="bold" align="center" color={colors.black}>
+                                {title}
+                            </Text>
+                        ) : null}
+                        {message ? (
+                            <Text size={14} align="center" color={colors.dark_gray} style={styles.message}>
+                                {message}
+                            </Text>
+                        ) : null}
+                    </View>
+
+                    {type === "info" ? (
+                        <Button onPress={onOk} rounded="half">
+                            {button_text || "OK"}
+                        </Button>
+                    ) : (
+                        <Row gap={10} style={styles.actions}>
+                            <View style={styles.action_button}>
+                                <Button onPress={onNo} type="secondary" rounded="half">
+                                    Cancel
+                                </Button>
+                            </View>
+                            <View style={styles.action_button}>
+                                <Button onPress={onYes} rounded="half">
+                                    Confirm
+                                </Button>
+                            </View>
+                        </Row>
+                    )}
                 </Animated.View>
-            </View>
-        </Modal >
+            </Animated.View>
+        </Modal>
     )
 }
 
@@ -56,25 +111,46 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        paddingHorizontal: GLOBAL_HORIZONTAL_PADDING * 2,
-        backgroundColor: colors.overlay
+        paddingHorizontal: GLOBAL_HORIZONTAL_PADDING * 1.5,
+        backgroundColor: "rgba(16, 24, 20, 0.48)",
     },
     container: {
-        backgroundColor: colors.white,
-        borderRadius: heightPixel(20),
-        paddingHorizontal: widthPixel(27),
-        paddingVertical: heightPixel(34),
-        minHeight: heightPixel(250),
         width: "100%",
+        maxWidth: widthPixel(360),
+        backgroundColor: colors.white,
+        borderRadius: heightPixel(22),
+        paddingHorizontal: widthPixel(22),
+        paddingTop: heightPixel(28),
+        paddingBottom: heightPixel(20),
         gap: heightPixel(18),
+        alignItems: "center",
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.light_gray,
+        shadowColor: colors.black,
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: 0.14,
+        shadowRadius: 24,
+        elevation: 10,
+    },
+    icon_wrap: {
+        width: heightPixel(56),
+        height: heightPixel(56),
+        borderRadius: heightPixel(28),
+        alignItems: "center",
         justifyContent: "center",
-        alignItems: "center"
     },
     content: {
-        gap: heightPixel(6)
-    },
-    row: {
         width: "100%",
-        gap: heightPixel(8)
-    }
+        gap: heightPixel(8),
+        paddingHorizontal: widthPixel(4),
+    },
+    message: {
+        lineHeight: heightPixel(21),
+    },
+    actions: {
+        width: "100%",
+    },
+    action_button: {
+        flex: 1,
+    },
 })
