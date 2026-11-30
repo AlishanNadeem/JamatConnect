@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native"
+import CategoryPills from "../../components/CategoryPills"
 import FlatList from "../../components/FlatList"
 import Input from "../../components/Input"
 import SpecialCard from "../../components/SpecialCard"
@@ -22,6 +23,11 @@ const Specials = () => {
                     icon="search"
                     value={values.search}
                     onChangeText={functions.onSearchChange}
+                />
+                <CategoryPills
+                    options={values.category_options}
+                    selected={values.category}
+                    onSelect={functions.onSelectCategory}
                 />
                 <FlatList
                     data={values.data}
