@@ -7,20 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		005E69F713DC422DA1D23C72 /* index.js in Resources */ = {isa = PBXBuildFile; fileRef = DB3BFB5D46FD44AB9895770A /* index.js */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13F13B8E71234256B5D73945 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 529484FCC46149D9B19A2D6A /* Colors.xcassets */; };
+		25584C4A1BA646C6B0188AE0 /* PlusJakartaSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F45B04210F824812B2304561 /* PlusJakartaSans-SemiBold.ttf */; };
 		35E3A765CEAE737EECE21984 /* Pods_JamatConnect.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 469B8471808424781873A4A3 /* Pods_JamatConnect.framework */; };
+		5325A8A9FDC94E92A96A6D75 /* PlusJakartaSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 76042B2F063F4C85ADE32050 /* PlusJakartaSans-Medium.ttf */; };
 		7342228EF2774AC7B403615F /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F51CC18CA13A4FE08D7406B4 /* BootSplash.storyboard */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		79BD592A6C5BBEEEA1F9D0B9 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = ECC36960627235A863708FD0 /* FirebaseCore */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		8AE2002681BB4063BE0BF6C7 /* PlusJakartaSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1CBAAE829AEF4111A442290F /* PlusJakartaSans-Bold.ttf */; };
+		C9B571B5D39145DB892D5955 /* PlusJakartaSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9A578B328565458D95D37E3B /* PlusJakartaSans-Regular.ttf */; };
 		EAA7D0FF373D077E82B2A405 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		F2A91C4E8B6D4F1A9C3E7B20 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F2A91C4E8B6D4F1A9C3E7B21 /* GoogleService-Info.plist */; };
-		5325A8A9FDC94E92A96A6D75 /* PlusJakartaSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 76042B2F063F4C85ADE32050 /* PlusJakartaSans-Medium.ttf */; };
-		25584C4A1BA646C6B0188AE0 /* PlusJakartaSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F45B04210F824812B2304561 /* PlusJakartaSans-SemiBold.ttf */; };
-		C9B571B5D39145DB892D5955 /* PlusJakartaSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9A578B328565458D95D37E3B /* PlusJakartaSans-Regular.ttf */; };
-		8AE2002681BB4063BE0BF6C7 /* PlusJakartaSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1CBAAE829AEF4111A442290F /* PlusJakartaSans-Bold.ttf */; };
-		005E69F713DC422DA1D23C72 /* index.js in Resources */ = {isa = PBXBuildFile; fileRef = DB3BFB5D46FD44AB9895770A /* index.js */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,21 +28,21 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = JamatConnect/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = JamatConnect/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = JamatConnect/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1CBAAE829AEF4111A442290F /* PlusJakartaSans-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "PlusJakartaSans-Bold.ttf"; path = "../src/assets/fonts/PlusJakartaSans-Bold.ttf"; sourceTree = "<group>"; };
 		3DD64BD52ABECA5B80E19A0B /* Pods-JamatConnect.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JamatConnect.debug.xcconfig"; path = "Target Support Files/Pods-JamatConnect/Pods-JamatConnect.debug.xcconfig"; sourceTree = "<group>"; };
 		469B8471808424781873A4A3 /* Pods_JamatConnect.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_JamatConnect.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		529484FCC46149D9B19A2D6A /* Colors.xcassets */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = JamatConnect/Colors.xcassets; sourceTree = "<group>"; };
+		76042B2F063F4C85ADE32050 /* PlusJakartaSans-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "PlusJakartaSans-Medium.ttf"; path = "../src/assets/fonts/PlusJakartaSans-Medium.ttf"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = JamatConnect/AppDelegate.swift; sourceTree = "<group>"; };
 		7BD8E7A9306BE94B00920288 /* JamatConnect.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = JamatConnect.entitlements; path = JamatConnect/JamatConnect.entitlements; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = JamatConnect/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		91CFC993C539503CD4AE027B /* Pods-JamatConnect.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JamatConnect.release.xcconfig"; path = "Target Support Files/Pods-JamatConnect/Pods-JamatConnect.release.xcconfig"; sourceTree = "<group>"; };
+		9A578B328565458D95D37E3B /* PlusJakartaSans-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "PlusJakartaSans-Regular.ttf"; path = "../src/assets/fonts/PlusJakartaSans-Regular.ttf"; sourceTree = "<group>"; };
+		DB3BFB5D46FD44AB9895770A /* index.js */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = index.js; path = ../src/assets/fonts/index.js; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F2A91C4E8B6D4F1A9C3E7B21 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "JamatConnect/GoogleService-Info.plist"; sourceTree = "<group>"; };
+		F45B04210F824812B2304561 /* PlusJakartaSans-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "PlusJakartaSans-SemiBold.ttf"; path = "../src/assets/fonts/PlusJakartaSans-SemiBold.ttf"; sourceTree = "<group>"; };
 		F51CC18CA13A4FE08D7406B4 /* BootSplash.storyboard */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = BootSplash.storyboard; path = JamatConnect/BootSplash.storyboard; sourceTree = "<group>"; };
-		76042B2F063F4C85ADE32050 /* PlusJakartaSans-Medium.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-Medium.ttf"; path = "../src/assets/fonts/PlusJakartaSans-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		F45B04210F824812B2304561 /* PlusJakartaSans-SemiBold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-SemiBold.ttf"; path = "../src/assets/fonts/PlusJakartaSans-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		9A578B328565458D95D37E3B /* PlusJakartaSans-Regular.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-Regular.ttf"; path = "../src/assets/fonts/PlusJakartaSans-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		1CBAAE829AEF4111A442290F /* PlusJakartaSans-Bold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-Bold.ttf"; path = "../src/assets/fonts/PlusJakartaSans-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		DB3BFB5D46FD44AB9895770A /* index.js */ = {isa = PBXFileReference; name = "index.js"; path = "../src/assets/fonts/index.js"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -377,7 +377,7 @@
 				CLANG_ENABLE_EXPLICIT_MODULES = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = JamatConnect/JamatConnect.entitlements;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = 9ZVZV3G359;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = JamatConnect/Info.plist;
@@ -416,7 +416,7 @@
 				CLANG_ENABLE_EXPLICIT_MODULES = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = JamatConnect/JamatConnect.entitlements;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = 9ZVZV3G359;
 				INFOPLIST_FILE = JamatConnect/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Jamat Connect";
