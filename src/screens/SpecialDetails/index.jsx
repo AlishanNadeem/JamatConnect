@@ -3,6 +3,7 @@ import Badge from "../../components/Badge"
 import Button from "../../components/Button"
 import Empty from "../../components/Empty"
 import Icon from "../../components/Icon"
+import Image from "../../components/Image"
 import Row from "../../components/Row"
 import Text from "../../components/Text"
 import Touchable from "../../components/Touchable"
@@ -37,82 +38,113 @@ const SpecialDetails = () => {
     }
 
     const special = values.data
+    const business = values.business
     const has_redemption = Boolean(values.my_redemption?.code)
+    const hero_url = business?.image_url || business?.logo_url
+    const valid_to = special.expires_at ? formatDate(special.expires_at) : null
+
+    // "Category · City", as in the prototype's "Auto · Glen Waverley · 1.2 km" (no distance yet).
+    const business_meta = [business?.category?.name, business?.address?.city].filter(Boolean).join(" · ")
 
     return (
         <PrimaryLayout scrollable header>
             <View style={styles.content}>
-                <View style={styles.card}>
-                    {values.business ? (
-                        <Touchable onPress={functions.onViewBusiness} style={styles.company_row}>
-                            <Icon
-                                rounded="half"
-                                source={{ uri: values.business.logo_url }}
-                                size={56}
-                                resize="cover"
-                                background={colors.background}
-                            />
-                            <View style={styles.company_text}>
-                                <Text size={15} weight="semibold" color={colors.primary} lines={1}>
-                                    {values.business.name}
-                                </Text>
-                                {values.business.category?.name ? (
-                                    <Text size={12} color={colors.gray} lines={1}>
-                                        {values.business.category.name}
-                                    </Text>
-                                ) : null}
-                            </View>
-                        </Touchable>
+
+                {/* Hero: business photo with its logo and the discount badge on top */}
+                <View style={styles.hero}>
+                    {hero_url ? (
+                        <Image source={{ uri: hero_url }} style={styles.hero_image} resize="cover" />
+                    ) : (
+                        <Icon name="store" size={40} color={colors.primary} />
+                    )}
+                    {special.discount ? (
+                        <View style={styles.hero_discount}>
+                            <Text size={12} weight="bold" color={colors.white} lines={1}>
+                                {special.discount.toUpperCase()}
+                            </Text>
+                        </View>
                     ) : null}
+                    {business?.logo_url ? (
+                        <View style={styles.hero_logo}>
+                            <Image source={{ uri: business.logo_url }} style={styles.hero_logo_image} resize="cover" />
+                        </View>
+                    ) : null}
+                </View>
 
-                    <View style={styles.discount_chip}>
-                        <Text size={14} weight="bold" color={colors.white}>
-                            {special.discount}
+                {/* Details */}
+                <View style={styles.details}>
+                    {business?.name ? (
+                        <Text size={14} weight="semibold" color={colors.primary} lines={1}>
+                            {business.name}
                         </Text>
-                    </View>
-
-                    <Text size={24} weight="bold">
+                    ) : null}
+                    {business_meta ? (
+                        <Text size={12} color={colors.gray} lines={1}>
+                            {business_meta}
+                        </Text>
+                    ) : null}
+                    <Text size={22} weight="bold" style={styles.title}>
                         {special.title}
                     </Text>
-
-                    <Row align="center" gap={8} style={styles.meta}>
-                        {values.expires_label ? (
-                            <Badge label={values.expires_label} mode="light_primary" />
-                        ) : null}
-                        {!values.is_available ? (
-                            <Badge label="Unavailable" mode="danger" />
-                        ) : null}
-                        {has_redemption ? (
-                            <Badge label="Redeemed" mode="muted" />
-                        ) : null}
-                    </Row>
-
-                    {special.createdAt ? (
-                        <Text size={12} color={colors.gray}>
-                            Posted {formatDate(special.createdAt, { show_time_ago: true })}
+                    {special.discount ? (
+                        <Text size={15} weight="bold" color={colors.danger}>
+                            {special.discount}
                         </Text>
                     ) : null}
 
-                    <Text size={14} color={colors.dark_gray} style={styles.description}>
-                        {special.description}
-                    </Text>
+                    {!values.is_available || has_redemption ? (
+                        <Row align="center" gap={8} style={styles.meta}>
+                            {!values.is_available ? <Badge label="Unavailable" mode="danger" /> : null}
+                            {has_redemption ? <Badge label="Redeemed" mode="muted" /> : null}
+                        </Row>
+                    ) : null}
 
-                    {!values.is_mine ? (
-                        <View style={styles.button_wrap}>
-                            <Button
-                                loading={values.is_redeeming}
-                                disabled={!values.is_available && !has_redemption}
-                                onPress={functions.onRedeem}
-                            >
-                                {has_redemption ? "View Redeem Code" : "Redeem Special"}
-                            </Button>
-                        </View>
-                    ) : (
-                        <Text size={12} color={colors.gray} align="center">
-                            This is your business special. Members can redeem it from the Specials tab.
+                    {special.description ? (
+                        <Text size={14} color={colors.dark_gray} style={styles.description}>
+                            {special.description}
                         </Text>
-                    )}
+                    ) : null}
+                    {valid_to ? (
+                        <Row align="center" gap={6} style={styles.valid_row}>
+                            <Icon name="calendar" size={14} color={colors.gray} />
+                            <Text size={13} color={colors.gray}>
+                                Valid to {valid_to}
+                            </Text>
+                        </Row>
+                    ) : null}
                 </View>
+
+                {/* Link to the business, as in the prototype's "View Saif Autoworks" row */}
+                {business ? (
+                    <Touchable onPress={functions.onViewBusiness}>
+                        <Row align="center" gap={10} style={styles.link_row}>
+                            <Icon name="store" size={18} color={colors.primary} />
+                            <Text size={14} weight="semibold" lines={1} style={styles.link_text}>
+                                View {business.name}
+                            </Text>
+                            <Icon name="chevron-right" size={18} color={colors.gray} />
+                        </Row>
+                    </Touchable>
+                ) : null}
+
+                {!values.is_mine ? (
+                    <View style={styles.cta}>
+                        <Button
+                            loading={values.is_redeeming}
+                            disabled={!values.is_available && !has_redemption}
+                            onPress={functions.onRedeem}
+                        >
+                            {has_redemption ? "View your code" : "Redeem now"}
+                        </Button>
+                        <Text size={12} color={colors.gray} align="center">
+                            One code per member per deal. Show it to staff at the counter.
+                        </Text>
+                    </View>
+                ) : (
+                    <Text size={12} color={colors.gray} align="center">
+                        This is your business special. Members can redeem it from the Specials tab.
+                    </Text>
+                )}
             </View>
         </PrimaryLayout>
     )
@@ -131,37 +163,73 @@ const styles = StyleSheet.create({
         gap: heightPixel(16),
         paddingBottom: heightPixel(24),
     },
-    card: {
-        backgroundColor: colors.white,
+    hero: {
+        height: heightPixel(190),
         borderRadius: widthPixel(16),
-        borderWidth: 1,
-        borderColor: colors.light_gray,
-        padding: widthPixel(16),
-        gap: heightPixel(12),
-    },
-    company_row: {
-        flexDirection: "row",
+        overflow: "hidden",
+        backgroundColor: colors.lightest_primary,
         alignItems: "center",
-        gap: widthPixel(12),
+        justifyContent: "center",
     },
-    company_text: {
-        flex: 1,
-        gap: heightPixel(2),
+    hero_image: {
+        width: "100%",
+        height: "100%",
     },
-    discount_chip: {
-        alignSelf: "flex-start",
+    hero_discount: {
+        position: "absolute",
+        top: heightPixel(12),
+        right: widthPixel(12),
         backgroundColor: colors.danger,
-        borderRadius: widthPixel(8),
+        borderRadius: widthPixel(6),
         paddingHorizontal: widthPixel(10),
-        paddingVertical: heightPixel(6),
+        paddingVertical: heightPixel(4),
+    },
+    hero_logo: {
+        position: "absolute",
+        left: widthPixel(12),
+        bottom: heightPixel(12),
+        width: widthPixel(52),
+        height: widthPixel(52),
+        borderRadius: widthPixel(12),
+        borderWidth: 2,
+        borderColor: colors.white,
+        overflow: "hidden",
+        backgroundColor: colors.white,
+    },
+    hero_logo_image: {
+        width: "100%",
+        height: "100%",
+    },
+    details: {
+        gap: heightPixel(4),
+    },
+    title: {
+        marginTop: heightPixel(6),
     },
     meta: {
         flexWrap: "wrap",
+        marginTop: heightPixel(4),
     },
     description: {
+        marginTop: heightPixel(6),
         lineHeight: heightPixel(22),
     },
-    button_wrap: {
-        marginTop: heightPixel(8),
+    valid_row: {
+        width: "auto",
+        marginTop: heightPixel(6),
+    },
+    link_row: {
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: colors.light_gray,
+        borderRadius: widthPixel(12),
+        paddingHorizontal: widthPixel(14),
+        paddingVertical: heightPixel(14),
+    },
+    link_text: {
+        flex: 1,
+    },
+    cta: {
+        gap: heightPixel(10),
     },
 })
