@@ -4,6 +4,7 @@ import LinearGradient from "react-native-linear-gradient"
 import { useSelector } from "react-redux"
 import Icon from "../../components/Icon"
 import Row from "../../components/Row"
+import Skeleton from "../../components/Skeleton"
 import Text from "../../components/Text"
 import SponsoredBillboard from "../../components/SponsoredBillboard"
 import { APP_NAME } from "../../config/env"
@@ -115,7 +116,7 @@ const CountUp = ({ value, ...props }) => {
 
 const plural = (count, one, many) => (count === 1 ? one : many)
 
-const DashboardTile = ({ icon, label, count, caption, onPress }) => (
+const DashboardTile = ({ icon, label, count, caption, loading, onPress }) => (
     <Row align="center" gap={10} onPress={onPress} style={styles.tile}>
         <Icon
             name={icon}
@@ -129,15 +130,19 @@ const DashboardTile = ({ icon, label, count, caption, onPress }) => (
             <Text size={14} weight="bold" lines={1}>
                 {label}
             </Text>
-            <Text size={12} color={colors.gray} lines={1}>
-                <CountUp value={count} size={12} weight="bold" color={colors.primary} />
-                {" "}{caption}
-            </Text>
+            {loading ? (
+                <Skeleton width="55%" style={styles.line_skeleton} />
+            ) : (
+                <Text size={12} color={colors.gray} lines={1}>
+                    <CountUp value={count} size={12} weight="bold" color={colors.primary} />
+                    {" "}{caption}
+                </Text>
+            )}
         </View>
     </Row>
 )
 
-const DashboardTiles = ({ counts, functions }) => {
+const DashboardTiles = ({ counts, loading, functions }) => {
 
     const tiles = [
         {
@@ -179,7 +184,7 @@ const DashboardTiles = ({ counts, functions }) => {
             {[tiles.slice(0, 2), tiles.slice(2, 4)].map((row, index) => (
                 <Row key={index} gap={12}>
                     {row.map(({ key, ...tile }) => (
-                        <DashboardTile key={key} {...tile} />
+                        <DashboardTile key={key} {...tile} loading={loading} />
                     ))}
                 </Row>
             ))}
@@ -247,7 +252,7 @@ const BrowseCategoriesTile = ({ categories, loading, onPress }) => {
         .slice(0, CATEGORY_PREVIEW_COUNT)
         .join(", ")
 
-    const caption = names || (loading ? "Loading categories…" : "Explore businesses by category")
+    const caption = names || "Explore businesses by category"
 
     return (
         <Row align="center" gap={12} onPress={onPress} style={styles.browse_tile}>
@@ -263,9 +268,13 @@ const BrowseCategoriesTile = ({ categories, loading, onPress }) => {
                 <Text size={14} weight="bold" lines={1}>
                     Browse Categories
                 </Text>
-                <Text size={12} color={colors.gray} lines={1}>
-                    {caption}
-                </Text>
+                {loading && !names ? (
+                    <Skeleton width="70%" style={styles.line_skeleton} />
+                ) : (
+                    <Text size={12} color={colors.gray} lines={1}>
+                        {caption}
+                    </Text>
+                )}
             </View>
             <Icon name="chevron-right" size={18} color={colors.gray} />
         </Row>
@@ -281,11 +290,15 @@ const Home = () => {
         <PrimaryLayout bottom_tab header scrollable>
             <View style={styles.container}>
                 <GreetingCard user={user} />
-                <SponsoredBillboard
-                    billboards={values.billboards}
-                    onPress={functions.onBillboardPress}
-                />
-                <DashboardTiles counts={values.counts} functions={functions} />
+                {values.billboards_loading ? (
+                    <Skeleton tone="green" height={heightPixel(122)} radius={widthPixel(14)} />
+                ) : (
+                    <SponsoredBillboard
+                        billboards={values.billboards}
+                        onPress={functions.onBillboardPress}
+                    />
+                )}
+                <DashboardTiles counts={values.counts} loading={values.counts_loading} functions={functions} />
                 <BrowseCategoriesTile
                     categories={values.categories}
                     loading={values.categories_loading}
@@ -306,6 +319,10 @@ const styles = StyleSheet.create({
     },
     tiles: {
         gap: heightPixel(12),
+    },
+    // With the default 10px bar, matches the height of a 12-size text line so the tile does not resize.
+    line_skeleton: {
+        marginVertical: heightPixel(3.5),
     },
     tile: {
         flex: 1,

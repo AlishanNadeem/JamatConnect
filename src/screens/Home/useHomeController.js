@@ -17,11 +17,13 @@ const useHomeController = () => {
 
     const {
         data: counts_response,
+        isLoading: counts_loading,
         refetch: refetch_counts,
     } = useGetHomeCountsQuery()
 
     const {
         data: billboards_response,
+        isLoading: billboards_loading,
     } = useGetActiveBillboardsQuery()
 
     // Home stays mounted as a tab, so refresh the counts each time it comes into view.
@@ -83,7 +85,9 @@ const useHomeController = () => {
             categories,
             categories_loading,
             billboards,
+            billboards_loading,
             counts,
+            counts_loading,
         },
         functions: {
             onGrowCommunity,
