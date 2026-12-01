@@ -25,6 +25,10 @@ const useMyProfileController = () => {
         navigate(ROUTES.MY_LISTINGS)
     }, [])
 
+    const onMyResume = useCallback(() => {
+        navigate(ROUTES.MY_RESUME)
+    }, [])
+
     const onSavedBusinesses = useCallback(() => {
         navigate(ROUTES.SAVED_BUSINESSES)
     }, [])
@@ -88,6 +92,7 @@ const useMyProfileController = () => {
             onMyBusiness,
             onMarketplace,
             onMyListings,
+            onMyResume,
             onSavedBusinesses,
             onReferrals,
             onConnect,

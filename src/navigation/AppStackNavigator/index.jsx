@@ -26,6 +26,7 @@ import HelpFaq from "../../screens/HelpFaq"
 import ChangePassword from "../../screens/ChangePassword"
 import ContactUs from "../../screens/ContactUs"
 import EditProfile from "../../screens/EditProfile"
+import MyResume from "../../screens/MyResume"
 import Notifications from "../../screens/Notifications"
 import PrivacyPolicy from "../../screens/PrivacyPolicy"
 import TermsAndConditions from "../../screens/TermsAndConditions"
@@ -41,6 +42,7 @@ const AppStackNavigator = () => {
 
             <Stack.Screen name={ROUTES.CHANGE_PASSWORD} component={ChangePassword} options={ROUTES_OPTIONS[ROUTES.CHANGE_PASSWORD]} />
             <Stack.Screen name={ROUTES.EDIT_PROFILE} component={EditProfile} options={ROUTES_OPTIONS[ROUTES.EDIT_PROFILE]} />
+            <Stack.Screen name={ROUTES.MY_RESUME} component={MyResume} options={ROUTES_OPTIONS[ROUTES.MY_RESUME]} />
 
             <Stack.Screen name={ROUTES.NOTIFICATIONS} component={Notifications} options={ROUTES_OPTIONS[ROUTES.NOTIFICATIONS]} />
             <Stack.Screen name={ROUTES.REFERRALS} component={Referrals} options={ROUTES_OPTIONS[ROUTES.REFERRALS]} />

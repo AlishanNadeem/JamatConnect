@@ -23,6 +23,26 @@ export const userApi = baseApi.injectEndpoints({
                 body
             }),
         }),
+        uploadResume: builder.mutation({
+            query: (body) => ({
+                url: "/user/resume",
+                method: "PUT",
+                body,
+            }),
+        }),
+        deleteResume: builder.mutation({
+            query: () => ({
+                url: "/user/resume",
+                method: "DELETE",
+            }),
+        }),
+        // A mutation (not a query) so each tap gets a fresh link; links expire after a few minutes.
+        getMyResumeLink: builder.mutation({
+            query: () => ({
+                url: "/user/resume/link",
+                method: "GET",
+            }),
+        }),
         registerFcmToken: builder.mutation({
             query: (body) => ({
                 url: "/user/fcm-token",
@@ -72,6 +92,9 @@ export const {
     useCompleteProfileMutation,
     useChangePasswordMutation,
     useEditProfileMutation,
+    useUploadResumeMutation,
+    useDeleteResumeMutation,
+    useGetMyResumeLinkMutation,
     useRegisterFcmTokenMutation,
     useRemoveFcmTokenMutation,
     useGetSavedBusinessesQuery,

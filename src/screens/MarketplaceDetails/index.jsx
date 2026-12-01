@@ -118,17 +118,17 @@ const MarketplaceDetails = () => {
                                 <Text size={15} weight="semibold">
                                     {values.data.user.name}{values?.is_mine ? " (You)" : ""}
                                 </Text>
-                                {values.data.phone_label ? (
+                                {values.phone_label ? (
                                     <Text
                                         size={13}
                                         color={colors.dark_gray}
                                         onPress={
-                                            values.data.phone_url
+                                            values.phone_url
                                                 ? () => functions.onOpenLink(values.phone_url)
                                                 : undefined
                                         }
                                     >
-                                        {values.data.phone_label}
+                                        {values.phone_label}
                                     </Text>
                                 ) : null}
                                 {values.data.user.email ? (
@@ -136,7 +136,7 @@ const MarketplaceDetails = () => {
                                         size={13}
                                         color={colors.dark_gray}
                                         onPress={
-                                            values.data.email_url
+                                            values.email_url
                                                 ? () => functions.onOpenLink(values.email_url)
                                                 : undefined
                                         }
@@ -185,6 +185,14 @@ const MarketplaceDetails = () => {
                             </Row>
                         </View>
                     ) : (
+                        <>
+                        {values.whatsapp_url ? (
+                            <View style={styles.whatsapp}>
+                                <Button onPress={functions.onConnectWhatsApp}>
+                                    Connect on WhatsApp
+                                </Button>
+                            </View>
+                        ) : null}
                         <View style={styles.disclaimer}>
                             <Row align="center" gap={12}>
                                 <Icon
@@ -219,6 +227,7 @@ const MarketplaceDetails = () => {
                                 Jamat Connect does not guarantee listings or transactions.
                             </Text>
                         </View>
+                        </>
                     )
                 }
             </View>
@@ -255,6 +264,9 @@ const styles = StyleSheet.create({
     },
     action_button: {
         flex: 1,
+    },
+    whatsapp: {
+        marginTop: heightPixel(24),
     },
     disclaimer: {
         gap: heightPixel(14),

@@ -1,4 +1,5 @@
 import { useRoute } from "@react-navigation/native"
+import { parsePhoneNumberFromString } from "libphonenumber-js"
 import { useCallback, useEffect } from "react"
 import { Linking } from "react-native"
 import { useSelector } from "react-redux"
@@ -8,6 +9,21 @@ import { goBack, navigate } from "../../helpers/navigation"
 import { ROUTES } from "../../helpers/routes"
 import { useDeleteListingMutation, useGetListingByIdQuery, useRenewListingMutation, useToggleListingActiveMutation } from "../../redux/apis/Marketplace"
 import { selectUser } from "../../redux/selectors"
+
+// wa.me needs the full international number as digits only, e.g. 61412345678.
+const getWhatsAppNumber = ({ country_code, dialing_code, phone } = {}) => {
+
+    if (!phone) return null
+
+    try {
+        const parsed = parsePhoneNumberFromString(phone, country_code)
+        if (parsed?.isValid()) return parsed.number.replace(/\D/g, "")
+    } catch { }
+
+    const digits = `${dialing_code ?? ""}${phone}`.replace(/\D/g, "")
+    return digits || null
+
+}
 
 const useMarketplaceDetailsController = () => {
 
@@ -24,8 +40,15 @@ const useMarketplaceDetailsController = () => {
     const item = data?.data
     const is_mine = Boolean(current_user?._id && item?.user?._id) && String(item?.user?._id) === String(current_user._id)
 
-    const phone_label = formatPhone(item?.user?.dialing_code, item?.user?.phone)
+    // The listing's own seller number wins; older listings fall back to the account number.
+    const seller_contact = item?.phone ? item : item?.user
+    const phone_label = formatPhone(seller_contact?.dialing_code, seller_contact?.phone)
     const phone_url = phone_label ? `tel:${phone_label.replace(/[^\d+]/g, "")}` : null
+
+    const whatsapp_number = item?.whatsapp_consent && item?.phone ? getWhatsAppNumber(item) : null
+    const whatsapp_url = whatsapp_number
+        ? `https://wa.me/${whatsapp_number}?text=${encodeURIComponent(`Hi, I'm interested in your listing "${item?.name}" on Jamat Connect.`)}`
+        : null
     const email_url = item?.user?.email ? `mailto:${item.user.email}` : null
 
     useEffect(() => {
@@ -102,6 +125,21 @@ const useMarketplaceDetailsController = () => {
         Linking.openURL(url)
     }, [])
 
+    const onConnectWhatsApp = useCallback(async () => {
+
+        if (!whatsapp_url) return
+
+        try {
+            await Linking.openURL(whatsapp_url)
+        } catch {
+            showInfoModal({
+                title: "Unable to open WhatsApp",
+                message: "Please make sure WhatsApp is installed and try again.",
+            })
+        }
+
+    }, [whatsapp_url, showInfoModal])
+
     const onEdit = useCallback(() => {
         if (!id) return
         navigate(ROUTES.CREATE_LISTING, { _id: id })
@@ -119,9 +157,11 @@ const useMarketplaceDetailsController = () => {
             phone_label,
             phone_url,
             email_url,
+            whatsapp_url,
         },
         functions: {
             onOpenLink,
+            onConnectWhatsApp,
             onEdit,
             onRenew,
             onDelete,

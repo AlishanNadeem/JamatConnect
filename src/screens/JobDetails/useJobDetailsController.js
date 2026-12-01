@@ -6,10 +6,12 @@ import { useModal } from "../../contexts/ModalContext"
 import { getLocationLabel, getOptionLabel } from "../../helpers/general"
 import { goBack, navigate } from "../../helpers/navigation"
 import { ROUTES } from "../../helpers/routes"
+import useResume from "../../hooks/useResume"
 import {
     useApplyJobMutation,
     useCloseJobMutation,
     useDeleteJobMutation,
+    useGetApplicationResumeLinkMutation,
     useGetJobApplicationsQuery,
     useGetJobByIdQuery,
 } from "../../redux/apis/Job"
@@ -29,6 +31,7 @@ const mapApplicant = (application) => {
         dialing_code: applicant.dialing_code,
         image_url: applicant.image_url,
         date: application.createdAt,
+        has_resume: Boolean(application.resume),
     }
 
 }
@@ -53,6 +56,8 @@ const useJobDetailsController = () => {
     const [applyJob, { isSuccess: is_applied, isLoading: is_applying }] = useApplyJobMutation()
     const [closeJob, { isSuccess: is_closed, isLoading: is_closing, data: close_data }] = useCloseJobMutation()
     const [deleteJob, { isSuccess: is_deleted, isLoading: is_deleting }] = useDeleteJobMutation()
+    const [getResumeLink] = useGetApplicationResumeLinkMutation()
+    const { values: resume_values, functions: resume_functions } = useResume()
 
     const job = data?.data
     const business = job?.business
@@ -99,14 +104,18 @@ const useJobDetailsController = () => {
 
         if (!id || job?.applied || job?.closed || is_applying || is_mine) return
 
+        const resume_name = current_user?.resume?.name
+
         const confirmed = await showConfirmModal({
             title: "Apply for Job",
-            message: "Are you sure you want to apply for this job?",
+            message: resume_name
+                ? `Your resume (${resume_name}) will be shared with this business. Do you want to apply?`
+                : "You haven't added a resume. You can still apply, or add one from More Options > My Resume first. Do you want to apply?",
         })
 
         if (confirmed) applyJob(id)
 
-    }, [id, is_applying, is_mine, job?.applied, job?.closed])
+    }, [current_user?.resume?.name, id, is_applying, is_mine, job?.applied, job?.closed])
 
     const onToggleClosed = useCallback(async () => {
 
@@ -167,6 +176,17 @@ const useJobDetailsController = () => {
         Linking.openURL(`tel:${number}`)
     }, [])
 
+    // Opens the resume the applicant sent with this application (not their current profile resume).
+    const onViewApplicantResume = useCallback(async (applicant) => {
+        if (!applicant?._id || !applicant.has_resume) return
+        try {
+            const response = await getResumeLink(applicant._id).unwrap()
+            if (response?.data?.url) await Linking.openURL(response.data.url)
+        } catch {
+            // Errors are shown by the global error middleware.
+        }
+    }, [getResumeLink])
+
     const onEmailApplicant = useCallback((applicant) => {
         if (!applicant?.email) return
         Linking.openURL(`mailto:${applicant.email}`)
@@ -187,6 +207,11 @@ const useJobDetailsController = () => {
             employment_type_label: getOptionLabel(employment_types, job?.employment_type),
             workplace_type_label: getOptionLabel(workplace_types, job?.workplace_type),
             location_label: getLocationLabel({ location: job?.location, address: business?.address }),
+            // Applicants can add or swap their resume right before applying.
+            show_resume: Boolean(job) && !is_mine && !job?.applied && !job?.closed,
+            resume: resume_values.resume,
+            is_resume_uploading: resume_values.is_uploading,
+            is_resume_opening: resume_values.is_opening,
             apply_label: job?.applied ? "Applied" : job?.closed ? "Job closed" : "Apply now",
             saved: saved_job_ids.includes(String(id)),
             saved_job_ids,
@@ -201,6 +226,9 @@ const useJobDetailsController = () => {
             onEdit,
             onCallApplicant,
             onEmailApplicant,
+            onViewApplicantResume,
+            onUploadResume: resume_functions.onPick,
+            onViewResume: resume_functions.onView,
         },
     }
 }

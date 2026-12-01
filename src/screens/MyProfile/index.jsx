@@ -58,6 +58,12 @@ const MyProfile = () => {
                     />
                     <MenuDivider />
                     <ProfileMenuItem
+                        icon="file-text"
+                        label="My Resume"
+                        onPress={functions.onMyResume}
+                    />
+                    <MenuDivider />
+                    <ProfileMenuItem
                         icon="bookmark"
                         label="Saved"
                         onPress={functions.onSavedBusinesses}

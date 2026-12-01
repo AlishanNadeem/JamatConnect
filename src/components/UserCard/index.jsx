@@ -8,7 +8,7 @@ import Icon from "../Icon"
 import Row from "../Row"
 import Text from "../Text"
 
-const UserCard = ({ data, date_label, date_options = {}, onChat, onCall, onEmail }) => {
+const UserCard = ({ data, date_label, date_options = {}, onChat, onCall, onEmail, onResume }) => {
 
     const {
         name,
@@ -17,7 +17,7 @@ const UserCard = ({ data, date_label, date_options = {}, onChat, onCall, onEmail
         date,
     } = data
 
-    const has_actions = Boolean(onChat || onCall || onEmail)
+    const has_actions = Boolean(onChat || onCall || onEmail || onResume)
 
     return (
         <Row align="center" gap={14} style={styles.container}>
@@ -39,6 +39,17 @@ const UserCard = ({ data, date_label, date_options = {}, onChat, onCall, onEmail
             </View>
             {has_actions ? (
                 <Row align="center" gap={8} style={styles.actions}>
+                    {onResume ? (
+                        <Icon
+                            name="file-text"
+                            size={36}
+                            space
+                            rounded="half"
+                            background={colors.lightest_primary}
+                            color={colors.primary}
+                            onPress={onResume}
+                        />
+                    ) : null}
                     {onCall ? (
                         <Icon
                             name="phone"

@@ -5,6 +5,7 @@ import Empty from "../../components/Empty"
 import FlatList from "../../components/FlatList"
 import Icon from "../../components/Icon"
 // import JobCard from "../../components/JobCard" // used by the hidden "More Jobs Like This" section
+import ResumeCard from "../../components/ResumeCard"
 import Row from "../../components/Row"
 import Text from "../../components/Text"
 import Touchable from "../../components/Touchable"
@@ -169,6 +170,26 @@ const JobDetails = () => {
                     </View>
                 ) : null}
 
+                {values.show_resume ? (
+                    <View style={[styles.card, styles.card_divided]}>
+                        <Text weight="bold">Your Resume</Text>
+                        <Text size={12} color={colors.gray}>
+                            {values.resume
+                                ? "This resume will be shared with the business when you apply."
+                                : "Optional. Add a PDF resume (max 5 MB) to share with this business when you apply."}
+                        </Text>
+                        <ResumeCard
+                            compact
+                            resume={values.resume}
+                            onView={functions.onViewResume}
+                            onUpload={functions.onUploadResume}
+                            is_opening={values.is_resume_opening}
+                            is_uploading={values.is_resume_uploading}
+                            empty_description={null}
+                        />
+                    </View>
+                ) : null}
+
                 {/* About the business (hidden for now)
                 {business ? (
                     <View style={styles.card}>
@@ -211,6 +232,9 @@ const JobDetails = () => {
                                         : undefined}
                                     onEmail={item.email
                                         ? () => functions.onEmailApplicant(item)
+                                        : undefined}
+                                    onResume={item.has_resume
+                                        ? () => functions.onViewApplicantResume(item)
                                         : undefined}
                                 />
                             )}
@@ -304,9 +328,10 @@ const styles = StyleSheet.create({
     action_button: {
         flex: 1,
     },
+    // Same height as the md Button beside it.
     save_button: {
-        width: heightPixel(52),
-        height: heightPixel(52),
+        width: heightPixel(46),
+        height: heightPixel(46),
         borderRadius: heightPixel(8),
         borderWidth: 1,
         borderColor: colors.light_gray,

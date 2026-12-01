@@ -2,12 +2,15 @@ import { useNavigation } from "@react-navigation/native"
 import { useLayoutEffect } from "react"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
 import Button from "../../components/Button"
+import Checkbox from "../../components/Checkbox"
 import Dropdown from "../../components/Dropdown"
 import ImagePickerModal from "../../components/ImagePickerModal"
 import Input from "../../components/Input"
 import KeyboardAvoidingWrapper from "../../components/KeyboardAvoidingWrapper"
 import MultiImageUploader from "../../components/MultiImageUploader"
 import HeaderTitle from "../../components/Navigation/HeaderTitle"
+import PhoneInput from "../../components/PhoneInput"
+import Text from "../../components/Text"
 import colors from "../../helpers/colors"
 import { heightPixel } from "../../helpers/metrics"
 import PrimaryLayout from "../../layouts/PrimaryLayout"
@@ -99,6 +102,32 @@ const CreateListing = () => {
                             onBlur={formik.handleBlur("description")}
                             error={formik.touched.description && formik.errors.description}
                         />
+                        <PhoneInput
+                            required
+                            label="Seller Phone Number"
+                            value={formik.values.phone}
+                            onChangeText={formik.handleChange("phone")}
+                            onChangeCountry={(country) => {
+                                formik.setFieldValue("country_code", country?.code)
+                                formik.setFieldValue("dialing_code", country?.calling_code)
+                            }}
+                            onBlur={formik.handleBlur("phone")}
+                            error={formik.touched.phone && formik.errors.phone}
+                            default_country={{
+                                code: formik.values.country_code,
+                                calling_code: formik.values.dialing_code,
+                            }}
+                        />
+                        <View style={styles.consent}>
+                            <Checkbox
+                                value={formik.values.whatsapp_consent}
+                                onChange={(checked) => formik.setFieldValue("whatsapp_consent", checked)}
+                                label="Allow buyers to contact me on WhatsApp"
+                            />
+                            <Text size={12} color={colors.gray}>
+                                Buyers will see a "Connect on WhatsApp" button that opens a chat with the number above.
+                            </Text>
+                        </View>
                     </View>
                     <Button onPress={formik.handleSubmit} loading={values.is_loading}>
                         {values.is_edit ? "Update" : "Submit"}
@@ -124,6 +153,9 @@ const styles = StyleSheet.create({
     },
     fields: {
         gap: heightPixel(16),
+    },
+    consent: {
+        gap: heightPixel(6),
     },
     loader: {
         flex: 1,

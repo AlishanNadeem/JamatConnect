@@ -2966,6 +2966,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-documents/picker@npm:^12.1.0":
+  version: 12.1.0
+  resolution: "@react-native-documents/picker@npm:12.1.0"
+  peerDependencies:
+    react: "*"
+    react-native: ">=0.79.0"
+  checksum: 10c0/ead03c8ec7f71da20b6f0a21701a483e2346a86cb080495ad2d0da3e654996030929700311c64d99f074be17f7502008ba9275b175c60fc76635ee8f5a0f2d5f
+  languageName: node
+  linkType: hard
+
 "@react-native-firebase/app@npm:^26.4.0":
   version: 26.4.0
   resolution: "@react-native-firebase/app@npm:26.4.0"
@@ -7196,6 +7206,7 @@ __metadata:
     "@react-native-community/cli": "npm:20.1.0"
     "@react-native-community/cli-platform-android": "npm:20.1.0"
     "@react-native-community/cli-platform-ios": "npm:20.1.0"
+    "@react-native-documents/picker": "npm:^12.1.0"
     "@react-native-firebase/app": "npm:^26.4.0"
     "@react-native-firebase/messaging": "npm:^26.4.0"
     "@react-native-vector-icons/lucide": "npm:^13.1.2"

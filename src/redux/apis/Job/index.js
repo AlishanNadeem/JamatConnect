@@ -70,6 +70,13 @@ export const jobApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ["Jobs", "MyJobs", "JobApplications"],
         }),
+        // Fresh short-lived link to the resume attached to an application.
+        getApplicationResumeLink: builder.mutation({
+            query: (id) => ({
+                url: `/job/application/${id}/resume-link`,
+                method: "GET",
+            }),
+        }),
         getJobApplications: builder.query({
             query: (id) => ({
                 url: `/job/applications/${id}`,
@@ -90,4 +97,5 @@ export const {
     useDeleteJobMutation,
     useApplyJobMutation,
     useGetJobApplicationsQuery,
+    useGetApplicationResumeLinkMutation,
 } = jobApi

@@ -57,6 +57,20 @@ const authSlice = createSlice({
                     state.user = action.payload.data.user
                 }
             )
+        builder
+            .addMatcher(
+                userApi.endpoints.uploadResume.matchFulfilled,
+                (state, action) => {
+                    if (state.user) state.user.resume = action.payload.data
+                }
+            )
+        builder
+            .addMatcher(
+                userApi.endpoints.deleteResume.matchFulfilled,
+                (state) => {
+                    if (state.user) state.user.resume = null
+                }
+            )
     }
 })
 

@@ -1,8 +1,11 @@
 import { useRoute } from "@react-navigation/native"
 import { useFormik } from "formik"
+import { isValidPhoneNumber } from "libphonenumber-js"
 import { useEffect, useMemo } from "react"
+import { useSelector } from "react-redux"
 import * as Yup from "yup"
 import { useModal } from "../../contexts/ModalContext"
+import { DEFAULT_COUNTRY } from "../../helpers/data"
 import { appendFormDataValue, convertToFormData } from "../../helpers/general"
 import { goBack } from "../../helpers/navigation"
 import useImagePicker from "../../hooks/useImagePicker"
@@ -13,6 +16,7 @@ import {
     useUpdateListingMutation,
 } from "../../redux/apis/Marketplace"
 import { useGetProductCategoriesQuery } from "../../redux/apis/ProductCategory"
+import { selectUser } from "../../redux/selectors"
 
 export const MAX_LISTING_IMAGES = 10
 
@@ -40,15 +44,28 @@ const create_listing_schema = Yup.object({
         .typeError("Enter a valid price")
         .min(0, "Price cannot be negative")
         .required("Price is required"),
+    country_code: Yup.string().required("Country code is required"),
+    dialing_code: Yup.string().required("Dialing code is required"),
+    phone: Yup.string()
+        .required("Phone number is required")
+        .test("valid-phone", "Enter a valid phone number", function (value) {
+            const { country_code } = this.parent
+            if (!value) return false
+            try {
+                return isValidPhoneNumber(value, country_code)
+            } catch {
+                return false
+            }
+        }),
+    whatsapp_consent: Yup.boolean(),
 })
 
-const empty_initial = {
-    name: "",
-    description: "",
-    category: null,
-    price: "",
-    images: [],
-}
+// The seller number defaults to the logged-in user's number; they can change it per listing.
+const getSellerContact = (user) => ({
+    country_code: user?.country_code || DEFAULT_COUNTRY.code,
+    dialing_code: user?.dialing_code || DEFAULT_COUNTRY.calling_code,
+    phone: user?.phone || "",
+})
 
 const useCreateListingController = () => {
 
@@ -56,6 +73,7 @@ const useCreateListingController = () => {
     const listing_id = params?._id
     const is_edit = Boolean(listing_id)
 
+    const current_user = useSelector(selectUser)
     const { showInfoModal } = useModal()
     const { value: image_modal, toggle: toggleImageModal } = useToggle()
     const [create, { isSuccess: is_created, isLoading: is_creating }] = useCreateListingMutation()
@@ -77,6 +95,16 @@ const useCreateListingController = () => {
 
     const initial = useMemo(() => {
 
+        const empty_initial = {
+            name: "",
+            description: "",
+            category: null,
+            price: "",
+            images: [],
+            ...getSellerContact(current_user),
+            whatsapp_consent: false,
+        }
+
         if (!listing) return empty_initial
 
         // Older listings have only `image`; newer ones have `images` with matching `image_urls`.
@@ -96,9 +124,18 @@ const useCreateListingController = () => {
                     : null,
             price: listing.price != null ? String(listing.price) : "",
             images,
+            // Listings created before seller numbers existed fall back to the account number.
+            ...(listing.phone
+                ? {
+                    country_code: listing.country_code || DEFAULT_COUNTRY.code,
+                    dialing_code: listing.dialing_code || DEFAULT_COUNTRY.calling_code,
+                    phone: listing.phone,
+                }
+                : getSellerContact(current_user)),
+            whatsapp_consent: Boolean(listing.whatsapp_consent),
         }
 
-    }, [listing])
+    }, [listing, current_user])
 
     const formik = useFormik({
         initialValues: initial,
@@ -111,6 +148,10 @@ const useCreateListingController = () => {
                 description: values.description,
                 category: values.category?.value,
                 price: Number(values.price),
+                country_code: values.country_code,
+                dialing_code: values.dialing_code,
+                phone: values.phone,
+                whatsapp_consent: String(Boolean(values.whatsapp_consent)),
             }
 
             const payload = convertToFormData(payload_values)
