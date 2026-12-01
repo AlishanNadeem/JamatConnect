@@ -9,12 +9,13 @@ import { navigate } from "../../helpers/navigation"
 import { ROUTES } from "../../helpers/routes"
 import { useModal } from "../../contexts/ModalContext"
 import { useDeleteBusinessReviewMutation, useGetBusinessByIdQuery, useGetBusinessReviewsQuery, useGetReviewContextQuery, useRecordBusinessViewMutation } from "../../redux/apis/Business"
+import { useGetBusinessServicesQuery } from "../../redux/apis/Service"
 import { useGetBusinessSpecialsQuery } from "../../redux/apis/Special"
 import { useToggleSavedBusinessMutation } from "../../redux/apis/User"
 import { selectIsAuthenticated, selectSavedBusinessIds } from "../../redux/selectors"
 import { toggleSavedBusiness } from "../../redux/slices/general.slice"
 
-export const BUSINESS_TABS = ["info", "deals", "reviews"]
+export const BUSINESS_TABS = ["services", "deals", "reviews", "info"]
 const REVIEWS_PAGE_SIZE = 50
 
 const useBusinessDetailsController = () => {
@@ -38,7 +39,7 @@ const useBusinessDetailsController = () => {
     } = useGetBusinessByIdQuery(id, { skip: !id })
 
     // `tab` param lets other screens open a tab directly (e.g. the owner's "View all reviews").
-    const [tab, setTab] = useState(BUSINESS_TABS.includes(params?.tab) ? params.tab : "info")
+    const [tab, setTab] = useState(BUSINESS_TABS.includes(params?.tab) ? params.tab : "services")
 
     useEffect(() => {
         if (BUSINESS_TABS.includes(params?.tab)) setTab(params.tab)
@@ -49,6 +50,11 @@ const useBusinessDetailsController = () => {
         data: specials_response,
         isLoading: specials_loading,
     } = useGetBusinessSpecialsQuery({ id }, { skip: !id })
+
+    const {
+        data: services_response,
+        isLoading: services_loading,
+    } = useGetBusinessServicesQuery({ id }, { skip: !id })
 
     const {
         data: reviews_response,
@@ -155,6 +161,7 @@ const useBusinessDetailsController = () => {
 
     const rating_average = Number(average_rating || 0).toFixed(1)
     const specials = Array.isArray(specials_response?.data) ? specials_response.data : []
+    const services = Array.isArray(services_response?.data) ? services_response.data : []
     const reviews = Array.isArray(reviews_response?.data) ? reviews_response.data : []
     const review_context = review_context_response?.data ?? {}
     const has_my_review = Boolean(review_context.my_review)
@@ -218,6 +225,8 @@ const useBusinessDetailsController = () => {
             tab,
             specials,
             specials_loading,
+            services,
+            services_loading,
             reviews,
             reviews_loading,
             review_count: Number(review_count || 0),

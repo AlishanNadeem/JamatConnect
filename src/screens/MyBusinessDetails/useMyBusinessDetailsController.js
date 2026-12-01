@@ -185,6 +185,15 @@ const useMyBusinessDetailsController = () => {
             onPress: "onManageSpecials",
         },
         {
+            key: "services",
+            icon: "list",
+            title: "Services",
+            subtitle: "Name, price & more",
+            background: colors.light_success,
+            color: colors.success,
+            onPress: "onManageServices",
+        },
+        {
             key: "public",
             icon: "eye",
             title: "View Public",
@@ -227,6 +236,11 @@ const useMyBusinessDetailsController = () => {
         navigate(ROUTES.BUSINESS_SPECIALS, { _id: id })
     }, [id])
 
+    const onManageServices = useCallback(() => {
+        if (!id) return
+        navigate(ROUTES.BUSINESS_SERVICES, { _id: id })
+    }, [id])
+
     const onJobPress = useCallback((job) => {
         if (!job?._id) return
         navigate(ROUTES.JOB_DETAILS, { _id: String(job._id) })
@@ -260,6 +274,7 @@ const useMyBusinessDetailsController = () => {
         onEditListing,
         onPostJob,
         onManageSpecials,
+        onManageServices,
         onViewPublic,
     }
 
@@ -295,6 +310,7 @@ const useMyBusinessDetailsController = () => {
             onEditListing,
             onPostJob,
             onManageSpecials,
+            onManageServices,
             onViewPublic,
             onJobPress,
             onToggleActive,

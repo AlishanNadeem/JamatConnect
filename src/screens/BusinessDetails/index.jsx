@@ -5,6 +5,7 @@ import Icon from "../../components/Icon"
 import Image from "../../components/Image"
 import ReviewCard, { Stars } from "../../components/ReviewCard"
 import Row from "../../components/Row"
+import ServiceCard from "../../components/ServiceCard"
 import SpecialCard from "../../components/SpecialCard"
 import Text from "../../components/Text"
 import Touchable from "../../components/Touchable"
@@ -14,19 +15,22 @@ import PrimaryLayout from "../../layouts/PrimaryLayout"
 import useBusinessDetailsController from "./useBusinessDetailsController"
 
 const TABS = [
-    { key: "info", label: "Info" },
+    { key: "services", label: "Services" },
     { key: "deals", label: "Deals" },
     { key: "reviews", label: "Reviews" },
+    { key: "info", label: "Info" },
 ]
 
 // Prototype-style tabs: equal widths, green underline on the active one.
-const TabBar = ({ tab, onChange, deals_count, review_count }) => (
+const TabBar = ({ tab, onChange, services_count, deals_count, review_count }) => (
     <View style={styles.tabs}>
         {TABS.map((item) => {
             const active = item.key === tab
-            const count = item.key === "deals"
-                ? deals_count
-                : item.key === "reviews" ? review_count : 0
+            const count = item.key === "services"
+                ? services_count
+                : item.key === "deals"
+                    ? deals_count
+                    : item.key === "reviews" ? review_count : 0
             return (
                 <Touchable
                     key={item.key}
@@ -156,6 +160,31 @@ const InfoTab = ({ values, functions }) => {
                 </View>
             ) : null}
         </>
+    )
+}
+
+const ServicesTab = ({ values }) => {
+
+    if (values.services_loading) return <TabLoader />
+
+    if (!values.services.length) {
+        return (
+            <Empty
+                title="No Services Yet"
+                description="This business hasn’t listed any services yet."
+            />
+        )
+    }
+
+    return (
+        <View style={styles.list}>
+            {values.services.map((service) => (
+                <ServiceCard
+                    key={String(service._id)}
+                    data={service}
+                />
+            ))}
+        </View>
     )
 }
 
@@ -341,14 +370,16 @@ const BusinessDetails = () => {
             <TabBar
                 tab={values.tab}
                 onChange={functions.onTabChange}
+                services_count={values.services.length}
                 deals_count={values.specials.length}
                 review_count={values.review_count}
             />
 
             <View style={styles.tab_body}>
-                {values.tab === "info" ? <InfoTab values={values} functions={functions} /> : null}
+                {values.tab === "services" ? <ServicesTab values={values} /> : null}
                 {values.tab === "deals" ? <DealsTab values={values} functions={functions} /> : null}
                 {values.tab === "reviews" ? <ReviewsTab values={values} functions={functions} /> : null}
+                {values.tab === "info" ? <InfoTab values={values} functions={functions} /> : null}
             </View>
         </PrimaryLayout>
     )
