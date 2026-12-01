@@ -47,6 +47,7 @@ const TYPE_CONFIG = {
 const Input = ({
     value,
     onChangeText,
+    onBlur,
     placeholder = "",
     type = "text",
     label,
@@ -88,6 +89,7 @@ const Input = ({
             <TextInput
                 value={value}
                 onChangeText={onChangeText}
+                onBlur={onBlur}
                 placeholder={placeholder}
                 placeholderTextColor={colors.gray}
                 keyboardType={config.keyboardType}

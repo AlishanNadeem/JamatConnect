@@ -1,4 +1,4 @@
-import { useRoute } from "@react-navigation/native"
+import { useNavigation, useRoute } from "@react-navigation/native"
 import { setIn, useFormik } from "formik"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSelector } from "react-redux"
@@ -17,6 +17,7 @@ import {
 } from "../../redux/apis/Business"
 import { useGetBusinessCategoriesQuery } from "../../redux/apis/BusinessCategory"
 import { selectUser } from "../../redux/selectors"
+import { hasValidCoordinates } from "../../services/places"
 
 export const FORM_STEPS = [
     {
@@ -85,6 +86,16 @@ const step_schemas = [
             country: Yup.string().required("Country is required"),
             state: Yup.string().required("State is required"),
             city: Yup.string().required("City is required"),
+            latitude: Yup.number()
+                .required("Select an address from the search results")
+                .test(
+                    "valid-coords",
+                    "Select an address from the search results",
+                    function validateCoords(value) {
+                        return hasValidCoordinates(value, this.parent.longitude)
+                    },
+                ),
+            longitude: Yup.number().required("Select an address from the search results"),
         }),
     }),
     Yup.object({
@@ -169,11 +180,22 @@ const applyValidationErrors = (formik, error) => {
     formik.setTouched(touched, true)
 }
 
+const ADDRESS_PICK_ERROR_FIELDS = [
+    "formatted",
+    "country",
+    "state",
+    "city",
+    "latitude",
+    "longitude",
+]
+
 const useCreateBusinessController = () => {
 
+    const navigation = useNavigation()
     const { params } = useRoute()
     const business_id = params?._id
     const is_edit = Boolean(business_id)
+    const picked_address = params?.picked_address
 
     const user = useSelector(selectUser)
     const { showInfoModal } = useModal()
@@ -218,6 +240,7 @@ const useCreateBusinessController = () => {
             city: "",
             latitude: 0,
             longitude: 0,
+            place_id: null,
         },
         logo: null,
         image: null,
@@ -259,6 +282,7 @@ const useCreateBusinessController = () => {
                 city: business.address?.city || "",
                 latitude: business.address?.latitude ?? 0,
                 longitude: business.address?.longitude ?? 0,
+                place_id: null,
             },
             logo: logo_url ? { uri: logo_url } : null,
             image: image_url ? { uri: image_url } : null,
@@ -325,6 +349,61 @@ const useCreateBusinessController = () => {
             onConfirm: goBack,
         })
     }, [is_created, is_edit, is_updated])
+
+    useEffect(() => {
+        if (!picked_address) return
+
+        const current = formik.values.address || {}
+        const next_address = {
+            ...current,
+            formatted: picked_address.formatted || current.formatted || "",
+            country: picked_address.country || current.country || "",
+            country_code: picked_address.country_code || current.country_code || "",
+            state: picked_address.state || current.state || "",
+            state_code: picked_address.state_code || current.state_code || "",
+            city: picked_address.city || current.city || "",
+            latitude: picked_address.latitude ?? current.latitude ?? 0,
+            longitude: picked_address.longitude ?? current.longitude ?? 0,
+            place_id: picked_address.place_id ?? current.place_id ?? null,
+        }
+
+        navigation.setParams({ picked_address: undefined })
+        setCurrentStep(2)
+
+        formik.setFieldValue("address", next_address, false)
+
+        const address_errors = formik.errors.address
+        if (address_errors && typeof address_errors === "object") {
+            const next_address_errors = { ...address_errors }
+            ADDRESS_PICK_ERROR_FIELDS.forEach((field) => {
+                delete next_address_errors[field]
+            })
+            formik.setErrors({
+                ...formik.errors,
+                address: Object.keys(next_address_errors).length
+                    ? next_address_errors
+                    : undefined,
+            })
+        }
+
+        formik.setTouched(
+            {
+                ...formik.touched,
+                address: {
+                    ...(formik.touched.address || {}),
+                    formatted: true,
+                    country: true,
+                    state: true,
+                    city: true,
+                    latitude: true,
+                    longitude: true,
+                },
+            },
+            false,
+        )
+        // Apply a one-shot navigation result; Formik identity changes every render.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [picked_address])
 
     const { openCamera, openGallery } = useImagePicker({
         onImageSelected: (selected) => {

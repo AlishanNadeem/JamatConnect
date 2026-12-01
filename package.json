@@ -38,6 +38,7 @@
     "react-native-keyboard-aware-scroll-view": "^0.9.5",
     "react-native-keychain": "^10.0.0",
     "react-native-linear-gradient": "^2.8.3",
+    "react-native-maps": "^1.29.11",
     "react-native-permissions": "^5.5.1",
     "react-native-qrcode-svg": "^6.3.26",
     "react-native-reanimated": "4.3.0",

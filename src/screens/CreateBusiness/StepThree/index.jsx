@@ -1,69 +1,246 @@
+import { useNavigation } from "@react-navigation/native"
 import { useMemo } from "react"
 import { StyleSheet, View } from "react-native"
+import AddressAutocomplete from "../../../components/AddressAutocomplete"
 import Dropdown from "../../../components/Dropdown"
-import Input from "../../../components/Input"
+import Icon from "../../../components/Icon"
+import Text from "../../../components/Text"
+import Touchable from "../../../components/Touchable"
+import colors from "../../../helpers/colors"
 import {
     getCityOptions,
     getCountryOptions,
     getStateOptions,
 } from "../../../helpers/location"
-import { heightPixel } from "../../../helpers/metrics"
+import { heightPixel, widthPixel } from "../../../helpers/metrics"
+import { ROUTES } from "../../../helpers/routes"
+import { hasValidCoordinates } from "../../../services/places"
+
+const clearAddressFieldErrors = (formik, fields = []) => {
+    const address_errors = formik.errors.address
+    if (!address_errors || typeof address_errors !== "object") return
+
+    const next_address_errors = { ...address_errors }
+    fields.forEach((field) => {
+        delete next_address_errors[field]
+    })
+
+    formik.setErrors({
+        ...formik.errors,
+        address: Object.keys(next_address_errors).length
+            ? next_address_errors
+            : undefined,
+    })
+}
 
 const StepThree = ({ formik }) => {
+    const navigation = useNavigation()
     const country_code = formik.values.address.country_code
     const state_code = formik.values.address.state_code
+    const city = formik.values.address.city
+    const has_coords = hasValidCoordinates(
+        formik.values.address.latitude,
+        formik.values.address.longitude,
+    )
 
     const country_options = useMemo(() => getCountryOptions(), [])
-    const state_options = useMemo(() => getStateOptions(country_code), [country_code])
-    const city_options = useMemo(
-        () => getCityOptions(country_code, state_code),
-        [country_code, state_code],
-    )
+    const state_options = useMemo(() => {
+        const options = getStateOptions(country_code)
+        if (
+            state_code
+            && formik.values.address.state
+            && !options.some((option) => option.value === state_code)
+        ) {
+            return [
+                { label: formik.values.address.state, value: state_code },
+                ...options,
+            ]
+        }
+        return options
+    }, [country_code, formik.values.address.state, state_code])
+
+    const city_options = useMemo(() => {
+        const options = getCityOptions(country_code, state_code)
+        if (city && !options.some((option) => option.value === city)) {
+            return [{ label: city, value: city }, ...options]
+        }
+        return options
+    }, [city, country_code, state_code])
 
     const has_country = Boolean(country_code)
     const has_state = Boolean(state_code)
 
+    const patchAddress = (patch, { touch = [], clear_errors = [] } = {}) => {
+        formik.setFieldValue(
+            "address",
+            {
+                ...formik.values.address,
+                ...patch,
+            },
+            false,
+        )
+
+        if (clear_errors.length) {
+            clearAddressFieldErrors(formik, clear_errors)
+        }
+
+        if (touch.length) {
+            formik.setTouched(
+                {
+                    ...formik.touched,
+                    address: {
+                        ...(formik.touched.address || {}),
+                        ...Object.fromEntries(touch.map((field) => [field, true])),
+                    },
+                },
+                false,
+            )
+        }
+    }
+
+    const onFormattedChange = (text) => {
+        patchAddress(
+            {
+                formatted: text,
+                latitude: 0,
+                longitude: 0,
+                place_id: null,
+            },
+            { clear_errors: ["latitude", "longitude"] },
+        )
+    }
+
+    const onPlaceSelected = (address) => {
+        patchAddress(
+            {
+                formatted: address.formatted || "",
+                country: address.country || "",
+                country_code: address.country_code || "",
+                state: address.state || "",
+                state_code: address.state_code || "",
+                city: address.city || "",
+                latitude: address.latitude ?? 0,
+                longitude: address.longitude ?? 0,
+                place_id: address.place_id || null,
+            },
+            {
+                touch: ["formatted", "country", "state", "city", "latitude", "longitude"],
+                clear_errors: [
+                    "formatted",
+                    "country",
+                    "state",
+                    "city",
+                    "latitude",
+                    "longitude",
+                ],
+            },
+        )
+    }
+
     const onCountryChange = (option) => {
-        formik.setFieldValue("address.country", option.label)
-        formik.setFieldValue("address.country_code", option.value)
-        formik.setFieldValue("address.state", "")
-        formik.setFieldValue("address.state_code", "")
-        formik.setFieldValue("address.city", "")
-        formik.setFieldError("address.country", undefined)
-        formik.setFieldError("address.state", undefined)
-        formik.setFieldError("address.city", undefined)
-        formik.setFieldTouched("address.country", true, false)
+        patchAddress(
+            {
+                country: option.label,
+                country_code: option.value,
+                state: "",
+                state_code: "",
+                city: "",
+                latitude: 0,
+                longitude: 0,
+                place_id: null,
+            },
+            {
+                touch: ["country"],
+                clear_errors: ["country", "state", "city", "latitude", "longitude"],
+            },
+        )
     }
 
     const onStateChange = (option) => {
-        formik.setFieldValue("address.state", option.label)
-        formik.setFieldValue("address.state_code", option.value)
-        formik.setFieldValue("address.city", "")
-        formik.setFieldError("address.state", undefined)
-        formik.setFieldError("address.city", undefined)
-        formik.setFieldTouched("address.state", true, false)
+        patchAddress(
+            {
+                state: option.label,
+                state_code: option.value,
+                city: "",
+                latitude: 0,
+                longitude: 0,
+                place_id: null,
+            },
+            {
+                touch: ["state"],
+                clear_errors: ["state", "city", "latitude", "longitude"],
+            },
+        )
     }
 
     const onCityChange = (option) => {
-        formik.setFieldValue("address.city", option.value)
-        formik.setFieldError("address.city", undefined)
-        formik.setFieldTouched("address.city", true, false)
+        patchAddress(
+            {
+                city: option.value,
+                latitude: 0,
+                longitude: 0,
+                place_id: null,
+            },
+            {
+                touch: ["city"],
+                clear_errors: ["city", "latitude", "longitude"],
+            },
+        )
     }
+
+    const openMapPicker = ({ use_my_location = false } = {}) => {
+        navigation.navigate(ROUTES.PICK_LOCATION, {
+            latitude: has_coords ? formik.values.address.latitude : undefined,
+            longitude: has_coords ? formik.values.address.longitude : undefined,
+            use_my_location,
+        })
+    }
+
+    const address_error =
+        (formik.touched.address?.formatted && formik.errors.address?.formatted)
+        || (
+            !has_coords
+            && formik.touched.address?.latitude
+            && formik.errors.address?.latitude
+        )
 
     return (
         <View style={styles.container}>
-            <Input
+            <AddressAutocomplete
                 required
                 label="Street Address"
-                placeholder="Enter full street address"
+                placeholder="Search street address"
                 value={formik.values.address.formatted}
-                onChangeText={formik.handleChange("address.formatted")}
+                onChangeText={onFormattedChange}
+                onPlaceSelected={onPlaceSelected}
                 onBlur={formik.handleBlur("address.formatted")}
-                error={
-                    formik.touched.address?.formatted &&
-                    formik.errors.address?.formatted
+                error={address_error}
+                helper={
+                    has_coords
+                        ? "Location pinned from your selected address."
+                        : "Pick a suggestion so we can save the exact map location."
                 }
             />
+
+            <View style={styles.map_actions}>
+                <Touchable onPress={() => openMapPicker()} style={styles.map_link}>
+                    <Icon name="map-pin" size={14} color={colors.primary} />
+                    <Text size={12} weight="semibold" color={colors.primary}>
+                        Adjust on map
+                    </Text>
+                </Touchable>
+                <View style={styles.map_divider} />
+                <Touchable
+                    onPress={() => openMapPicker({ use_my_location: true })}
+                    style={styles.map_link}
+                >
+                    <Icon name="locate" size={14} color={colors.primary} />
+                    <Text size={12} weight="semibold" color={colors.primary}>
+                        Use my location
+                    </Text>
+                </Touchable>
+            </View>
+
             <Dropdown
                 required
                 label="Country"
@@ -114,5 +291,23 @@ export default StepThree
 const styles = StyleSheet.create({
     container: {
         gap: heightPixel(16),
+    },
+    map_actions: {
+        flexDirection: "row",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: widthPixel(10),
+        marginTop: heightPixel(-4),
+    },
+    map_link: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: widthPixel(6),
+        paddingVertical: heightPixel(2),
+    },
+    map_divider: {
+        width: StyleSheet.hairlineWidth,
+        height: heightPixel(12),
+        backgroundColor: colors.light_gray,
     },
 })

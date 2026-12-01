@@ -57,9 +57,17 @@ const tabScreen = (title) => ({
     ...TAB_HEADER,
 })
 
-const backScreen = (title, { notifications = false } = {}) => ({
+const backScreen = (title, { notifications = false, transparent = true } = {}) => ({
     ...withTitle(title, { has_back_button: true }),
     ...(notifications ? { headerRight: headerNotifications } : {}),
+    ...(!transparent ? {
+        headerTransparent: false,
+        headerShadowVisible: false,
+        headerStyle: {
+            height: HEADER_HEIGHT,
+            backgroundColor: colors.background,
+        },
+    } : {}),
 })
 
 export const NAVIGATORS = {
@@ -105,6 +113,7 @@ export const ROUTES = {
     REFERRAL_USERS: "ReferralUsers",
     MY_BUSINESSES: "MyBusinesses",
     CREATE_BUSINESS: "CreateBusiness",
+    PICK_LOCATION: "PickLocation",
     MY_BUSINESS_DETAILS: "MyBusinessDetails",
     MY_LISTINGS: "MyListings",
     SAVED_BUSINESSES: "SavedBusinesses",
@@ -160,6 +169,7 @@ export const ROUTES_OPTIONS = {
     [ROUTES.REFERRAL_USERS]: backScreen("Referred Users"),
     [ROUTES.MY_BUSINESSES]: backScreen("My Businesses"),
     [ROUTES.CREATE_BUSINESS]: backScreen("Add Business"),
+    [ROUTES.PICK_LOCATION]: backScreen("Set Location", { transparent: false }),
     [ROUTES.MY_BUSINESS_DETAILS]: backScreen("My Business"),
     [ROUTES.MY_LISTINGS]: backScreen("My Listings"),
     [ROUTES.SAVED_BUSINESSES]: backScreen("Saved"),

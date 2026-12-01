@@ -7,6 +7,7 @@ import BusinessSpecials from "../../screens/BusinessSpecials"
 import Categories from "../../screens/Categories"
 import CreateBusiness from "../../screens/CreateBusiness"
 import CreateJob from "../../screens/CreateJob"
+import PickLocation from "../../screens/PickLocation"
 import CreateListing from "../../screens/CreateListing"
 import CreateService from "../../screens/CreateService"
 import CreateSpecial from "../../screens/CreateSpecial"
@@ -51,6 +52,7 @@ const AppStackNavigator = () => {
             <Stack.Screen name={ROUTES.REFERRAL_USERS} component={ReferralUsers} options={ROUTES_OPTIONS[ROUTES.REFERRAL_USERS]} />
             <Stack.Screen name={ROUTES.MY_BUSINESSES} component={MyBusinesses} options={ROUTES_OPTIONS[ROUTES.MY_BUSINESSES]} />
             <Stack.Screen name={ROUTES.CREATE_BUSINESS} component={CreateBusiness} options={ROUTES_OPTIONS[ROUTES.CREATE_BUSINESS]} />
+            <Stack.Screen name={ROUTES.PICK_LOCATION} component={PickLocation} options={ROUTES_OPTIONS[ROUTES.PICK_LOCATION]} />
             <Stack.Screen name={ROUTES.MY_BUSINESS_DETAILS} component={MyBusinessDetails} options={ROUTES_OPTIONS[ROUTES.MY_BUSINESS_DETAILS]} />
             <Stack.Screen name={ROUTES.MARKETPLACE} component={Marketplace} options={ROUTES_OPTIONS[ROUTES.MARKETPLACE]} />
             <Stack.Screen name={ROUTES.MY_LISTINGS} component={MyListings} options={ROUTES_OPTIONS[ROUTES.MY_LISTINGS]} />
