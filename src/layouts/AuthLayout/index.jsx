@@ -1,11 +1,11 @@
 import { memo } from "react"
 import { StyleSheet, View } from "react-native"
 import images from "../../assets/images"
-import Icon from "../../components/Icon"
+import Image from "../../components/Image"
 import KeyboardAvoidingWrapper from "../../components/KeyboardAvoidingWrapper"
 import Text from "../../components/Text"
 import colors from "../../helpers/colors"
-import { heightPixel } from "../../helpers/metrics"
+import { heightPixel, widthPixel } from "../../helpers/metrics"
 import PrimaryLayout from "../PrimaryLayout"
 
 const AuthLayout = ({ children, title, subtitle }) => {
@@ -14,7 +14,11 @@ const AuthLayout = ({ children, title, subtitle }) => {
             <KeyboardAvoidingWrapper>
                 <View style={styles.inner}>
                     <View style={styles.logo_container}>
-                        <Icon source={images.logo} size={190} />
+                        <Image
+                            source={images.full_logo}
+                            style={styles.logo}
+                            resize="contain"
+                        />
                     </View>
                     <View style={styles.content}>
                         <Text align="center" size={30} weight="bold" color={colors.black}>{title}</Text>
@@ -36,7 +40,12 @@ const styles = StyleSheet.create({
     logo_container: {
         justifyContent: "center",
         alignItems: "center",
-        marginTop: heightPixel(50)
+        marginTop: heightPixel(36),
+        marginBottom: heightPixel(8),
+    },
+    logo: {
+        width: widthPixel(148),
+        height: heightPixel(184),
     },
     content: {
         flex: 1,

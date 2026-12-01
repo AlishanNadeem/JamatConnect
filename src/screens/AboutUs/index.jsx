@@ -3,6 +3,7 @@ import LinearGradient from "react-native-linear-gradient"
 import { useNavigation } from "@react-navigation/native"
 import images from "../../assets/images"
 import Icon from "../../components/Icon"
+import Image from "../../components/Image"
 import Row from "../../components/Row"
 import Text from "../../components/Text"
 import { APP_NAME } from "../../config/env"
@@ -47,17 +48,12 @@ const AboutUs = () => {
                     <View style={styles.circle_one} />
                     <View style={styles.circle_two} />
 
-                    <Icon
-                        source={images.logo}
-                        size={72}
-                        space
-                        rounded="half"
-                        background={colors.white}
+                    <Image
+                        source={images.full_logo_white}
+                        style={styles.hero_logo}
+                        resize="contain"
                     />
                     <View style={styles.hero_text}>
-                        <Text size={24} weight="bold" align="center" color={colors.white}>
-                            {APP_NAME}
-                        </Text>
                         <Text size={14} align="center" color={colors.lightest_primary}>
                             Local businesses, jobs, and marketplace — in one community app.
                         </Text>
@@ -178,6 +174,10 @@ const styles = StyleSheet.create({
         backgroundColor: "rgba(255,255,255,0.06)",
         bottom: -widthPixel(30),
         left: -widthPixel(20),
+    },
+    hero_logo: {
+        width: widthPixel(140),
+        height: heightPixel(176),
     },
     hero_text: {
         gap: heightPixel(6),

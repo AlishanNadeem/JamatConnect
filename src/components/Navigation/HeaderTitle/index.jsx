@@ -1,6 +1,8 @@
 import { memo } from "react"
 import { StyleSheet, View } from "react-native"
 import images from "../../../assets/images"
+import { APP_NAME } from "../../../config/env"
+import colors from "../../../helpers/colors"
 import { GLOBAL_HORIZONTAL_PADDING, heightPixel, widthPixel } from "../../../helpers/metrics"
 import Image from "../../Image"
 import Text from "../../Text"
@@ -11,10 +13,13 @@ const HeaderTitle = ({ title, type = "primary", has_back_button = false }) => {
         return (
             <View style={styles.logo_container}>
                 <Image
-                    source={images.logo_horizontal}
+                    source={images.logo}
                     style={styles.logo}
                     resize="contain"
                 />
+                <Text size={18} weight="bold" color={colors.dark_primary}>
+                    {APP_NAME}
+                </Text>
             </View>
         )
     }
@@ -35,11 +40,13 @@ export default memo(HeaderTitle)
 
 const styles = StyleSheet.create({
     logo_container: {
-        justifyContent: "center",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: widthPixel(8),
     },
     logo: {
-        width: widthPixel(160),
-        height: heightPixel(36),
+        width: heightPixel(32),
+        height: heightPixel(32),
     },
     title_with_back: {
         paddingLeft: GLOBAL_HORIZONTAL_PADDING / 2,
