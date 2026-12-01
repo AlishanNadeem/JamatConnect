@@ -43,7 +43,7 @@ const useSignupController = () => {
     const referral_code = params?.code
 
     const { showInfoModal } = useModal()
-    const { value: image_modal, toggle: toggleImageModal } = useToggle(false)
+    const { value: image_modal, open: openImageModal, close: closeImageModal } = useToggle(false)
 
     const [submit, { isLoading, isSuccess }] = useSignupMutation()
 
@@ -100,7 +100,8 @@ const useSignupController = () => {
         },
         functions: {
             onLogin,
-            toggleImageModal,
+            openImageModal,
+            closeImageModal,
             openCamera,
             openGallery,
             onRemoveImage

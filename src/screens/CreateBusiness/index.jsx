@@ -94,7 +94,7 @@ const CreateBusiness = () => {
             </View>
             <ImagePickerModal
                 visible={values.image_modal}
-                onClose={functions.toggleImageModal}
+                onClose={functions.closeImageModal}
                 onCamera={functions.openCamera}
                 onGallery={functions.openGallery}
             />

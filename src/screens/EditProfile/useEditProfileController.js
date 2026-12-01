@@ -31,7 +31,7 @@ const useEditProfileController = () => {
     const user = useSelector(selectUser)
     const { showInfoModal } = useModal()
 
-    const { value: image_modal, toggle: toggleImageModal } = useToggle()
+    const { value: image_modal, open: openImageModal, close: closeImageModal } = useToggle()
 
     const [submit, { isSuccess, isLoading }] = useEditProfileMutation()
 
@@ -83,7 +83,8 @@ const useEditProfileController = () => {
             image_modal,
         },
         functions: {
-            toggleImageModal,
+            openImageModal,
+            closeImageModal,
             openCamera,
             openGallery,
         }

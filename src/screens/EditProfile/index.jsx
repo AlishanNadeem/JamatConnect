@@ -30,7 +30,7 @@ const EditProfile = () => {
                                         space
                                         background={colors.white}
                                         rounded="full"
-                                        onPress={functions.toggleImageModal}
+                                        onPress={functions.openImageModal}
                                     />
                                 </View>
                             </View>
@@ -63,7 +63,7 @@ const EditProfile = () => {
             </KeyboardAvoidingWrapper >
             <ImagePickerModal
                 visible={values.image_modal}
-                onClose={functions.toggleImageModal}
+                onClose={functions.closeImageModal}
                 onCamera={functions.openCamera}
                 onGallery={functions.openGallery}
             />

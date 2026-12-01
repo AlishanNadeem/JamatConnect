@@ -75,7 +75,7 @@ const useCreateListingController = () => {
 
     const current_user = useSelector(selectUser)
     const { showInfoModal } = useModal()
-    const { value: image_modal, toggle: toggleImageModal } = useToggle()
+    const { value: image_modal, open: openImageModal, close: closeImageModal } = useToggle()
     const [create, { isSuccess: is_created, isLoading: is_creating }] = useCreateListingMutation()
     const [update, { isSuccess: is_updated, isLoading: is_updating }] = useUpdateListingMutation()
 
@@ -214,7 +214,8 @@ const useCreateListingController = () => {
         },
         functions: {
             onRemoveImage,
-            toggleImageModal,
+            openImageModal,
+            closeImageModal,
             openCamera,
             openGallery,
         },

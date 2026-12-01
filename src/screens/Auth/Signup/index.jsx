@@ -59,7 +59,7 @@ const Signup = () => {
                     onBlur={values.formik.handleBlur("confirm_password")}
                     error={values.formik.touched.confirm_password && values.formik.errors.confirm_password}
                 />
-                <ImageUploader label={"Upload Profile"} required onPress={functions.toggleImageModal} image={values.formik.values.image} onRemove={functions.onRemoveImage} />
+                <ImageUploader label={"Upload Profile"} required onPress={functions.openImageModal} image={values.formik.values.image} onRemove={functions.onRemoveImage} />
             </View>
             <Button
                 onPress={values.formik.handleSubmit}
@@ -83,7 +83,7 @@ const Signup = () => {
             </Row>
             <ImagePickerModal
                 visible={values.image_modal}
-                onClose={functions.toggleImageModal}
+                onClose={functions.closeImageModal}
                 onCamera={functions.openCamera}
                 onGallery={functions.openGallery}
             />

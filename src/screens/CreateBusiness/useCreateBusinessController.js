@@ -200,7 +200,7 @@ const useCreateBusinessController = () => {
     const user = useSelector(selectUser)
     const { showInfoModal } = useModal()
 
-    const { value: image_modal, toggle: toggleImageModal } = useToggle()
+    const { value: image_modal, open: openImageModal, close: closeImageModal } = useToggle()
 
     const image_field_ref = useRef(null)
     const [current_step, setCurrentStep] = useState(0)
@@ -415,8 +415,8 @@ const useCreateBusinessController = () => {
 
     const onOpenImagePicker = useCallback((field) => {
         image_field_ref.current = field
-        toggleImageModal()
-    }, [toggleImageModal])
+        openImageModal()
+    }, [openImageModal])
 
     const onUpdateHour = useCallback((index, key, value) => {
         formik.setFieldValue(`hours[${index}].${key}`, value)
@@ -462,7 +462,7 @@ const useCreateBusinessController = () => {
             is_last_step,
         },
         functions: {
-            toggleImageModal,
+            closeImageModal,
             onOpenImagePicker,
             openCamera,
             openGallery,

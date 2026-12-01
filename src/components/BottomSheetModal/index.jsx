@@ -1,6 +1,6 @@
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from "@gorhom/bottom-sheet"
 import { memo, useCallback, useEffect, useRef, useState } from "react"
-import { Dimensions, Modal, StyleSheet } from "react-native"
+import { Dimensions, InteractionManager, Modal, StyleSheet } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import colors from "../../helpers/colors"
 import { BOTTOM_INSET, heightPixel, widthPixel } from "../../helpers/metrics"
@@ -17,12 +17,15 @@ const MAX_HEIGHT = Dimensions.get("window").height * 0.8
 const BottomSheetModal = ({
     visible,
     onClose,
+    onDismissed,
     title,
     subtitle,
     children,
 }) => {
 
     const sheet_ref = useRef(null)
+    const on_dismissed_ref = useRef(onDismissed)
+    on_dismissed_ref.current = onDismissed
 
     // Stay mounted while the sheet animates closed.
     const [mounted, setMounted] = useState(visible)
@@ -37,6 +40,11 @@ const BottomSheetModal = ({
     const handleClosed = useCallback(() => {
         setMounted(false)
         if (visible) onClose?.()
+        // Wait for the RN Modal to unmount before callers present Camera/Gallery.
+        // Presenting another modal over this one freezes the app on iOS.
+        InteractionManager.runAfterInteractions(() => {
+            setTimeout(() => on_dismissed_ref.current?.(), 100)
+        })
     }, [visible, onClose])
 
     const requestClose = useCallback(() => {

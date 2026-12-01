@@ -1,4 +1,4 @@
-import { memo, useCallback } from "react"
+import { memo, useCallback, useRef } from "react"
 import { StyleSheet, View } from "react-native"
 import colors from "../../helpers/colors"
 import { heightPixel, widthPixel } from "../../helpers/metrics"
@@ -10,22 +10,31 @@ import Touchable from "../Touchable"
 
 const ImagePickerModal = ({ visible, onClose, onCamera, onGallery }) => {
 
-    const handleSubmit = useCallback((callback) => {
-        onClose()
-        setTimeout(() => callback?.(), 300)
+    const pending_action_ref = useRef(null)
+
+    const queueAction = useCallback((callback) => {
+        pending_action_ref.current = callback
+        onClose?.()
+    }, [onClose])
+
+    const handleDismissed = useCallback(() => {
+        const action = pending_action_ref.current
+        pending_action_ref.current = null
+        action?.()
     }, [])
 
     return (
         <BottomSheetModal
             visible={visible}
             onClose={onClose}
+            onDismissed={handleDismissed}
             title="Upload Image"
             subtitle="Choose how you want to upload your image"
         >
             <View style={styles.options}>
                 <Touchable
                     style={styles.option}
-                    onPress={() => handleSubmit(onCamera)}
+                    onPress={() => queueAction(onCamera)}
                 >
                     <Icon space name="camera" color={colors.white} background={colors.dark_primary} rounded="half" size={64} />
                     <Text size={14} weight="semibold" color={colors.black}>Camera</Text>
@@ -36,7 +45,7 @@ const ImagePickerModal = ({ visible, onClose, onCamera, onGallery }) => {
 
                 <Touchable
                     style={styles.option}
-                    onPress={() => handleSubmit(onGallery)}
+                    onPress={() => queueAction(onGallery)}
                 >
                     <Icon space name="images" color={colors.white} background={colors.dark_primary} rounded="half" size={64} />
                     <Text size={14} weight="semibold" color={colors.black}>Gallery</Text>

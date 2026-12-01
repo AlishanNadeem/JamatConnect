@@ -49,7 +49,7 @@ const CreateListing = () => {
                             required
                             images={formik.values.images}
                             max={values.max_images}
-                            onAdd={functions.toggleImageModal}
+                            onAdd={functions.openImageModal}
                             onRemove={functions.onRemoveImage}
                             hint="The first photo is the cover. PNG, JPG or JPEG, max 5MB each."
                             error={formik.touched.images && typeof formik.errors.images === "string"
@@ -136,7 +136,7 @@ const CreateListing = () => {
             </KeyboardAvoidingWrapper>
             <ImagePickerModal
                 visible={values.image_modal}
-                onClose={functions.toggleImageModal}
+                onClose={functions.closeImageModal}
                 onCamera={functions.openCamera}
                 onGallery={functions.openGallery}
             />
