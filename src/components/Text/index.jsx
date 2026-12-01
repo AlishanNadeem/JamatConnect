@@ -34,7 +34,6 @@ const Text = ({
     const letter_spacing = font_size * (-3 / 100)
 
     const text_style = [
-        style,
         styles.base,
         {
             fontSize: font_size,
@@ -47,6 +46,7 @@ const Text = ({
             textTransform: capitalize ? 'capitalize' : 'none',
             ...(space && { letterSpacing: letter_spacing })
         },
+        style,
     ]
 
     return (

@@ -1,4 +1,5 @@
 import { NavigationContainer } from '@react-navigation/native'
+import { StripeProvider } from '@stripe/stripe-react-native'
 import { useEffect } from 'react'
 import { AppState, Linking, Platform, StatusBar, StyleSheet, View } from 'react-native'
 import BootSplash from 'react-native-bootsplash'
@@ -8,7 +9,7 @@ import Toast from 'react-native-toast-message'
 import { Provider, useSelector } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import Text from './src/components/Text'
-import { DEV_MODE } from './src/config/env'
+import { DEV_MODE, STRIPE_PUBLISHABLE_KEY } from './src/config/env'
 import { ModalProvider, useModal } from './src/contexts/ModalContext'
 import colors from './src/helpers/colors'
 import { GLOBAL_HORIZONTAL_PADDING, heightPixel, SCREEN_WIDTH, widthPixel } from './src/helpers/metrics'
@@ -111,9 +112,14 @@ function App() {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <ModalProvider>
-          <AppContent />
-        </ModalProvider>
+        <StripeProvider
+          publishableKey={STRIPE_PUBLISHABLE_KEY || 'pk_test_unconfigured'}
+          merchantIdentifier="merchant.com.jamatconnect.app"
+        >
+          <ModalProvider>
+            <AppContent />
+          </ModalProvider>
+        </StripeProvider>
       </PersistGate>
     </Provider>
   )

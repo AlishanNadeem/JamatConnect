@@ -22,7 +22,7 @@ export const MENU_ICON_SIZE = 20
 export const MENU_ROW_PADDING = 16
 export const MENU_ROW_GAP = 14
 
-const ProfileMenuItem = ({ icon, label, badge, onPress, arrow = true, color = "default" }) => {
+const ProfileMenuItem = ({ icon, label, badge, value, onPress, arrow = true, color = "default" }) => {
 
     const theme = THEME[color] ?? THEME.default
 
@@ -51,6 +51,11 @@ const ProfileMenuItem = ({ icon, label, badge, onPress, arrow = true, color = "d
                     </View>
                 ) : null}
             </View>
+            {value != null && value !== "" ? (
+                <Text size={13} weight="semibold" color={colors.primary}>
+                    {value}
+                </Text>
+            ) : null}
             {arrow ? (
                 <Icon name="chevron-right" size={16} color={colors.gray} />
             ) : null}

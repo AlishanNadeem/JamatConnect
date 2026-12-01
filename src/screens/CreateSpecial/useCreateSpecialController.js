@@ -1,9 +1,10 @@
 import { useRoute } from "@react-navigation/native"
 import { useFormik } from "formik"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import * as Yup from "yup"
 import { useModal } from "../../contexts/ModalContext"
-import { goBack } from "../../helpers/navigation"
+import { goBack, navigate } from "../../helpers/navigation"
+import { ROUTES } from "../../helpers/routes"
 import {
     useCreateSpecialMutation,
     useGetSpecialByIdQuery,
@@ -39,8 +40,9 @@ const useCreateSpecialController = () => {
 
     const { showInfoModal } = useModal()
 
-    const [create, { isSuccess: is_created, isLoading: is_creating, error: create_error }] = useCreateSpecialMutation()
-    const [update, { isSuccess: is_updated, isLoading: is_updating, error: update_error }] = useUpdateSpecialMutation()
+    const [create, { isSuccess: is_created, isLoading: is_creating, error: create_error, reset: resetCreate }] = useCreateSpecialMutation()
+    const [update, { isSuccess: is_updated, isLoading: is_updating, error: update_error, reset: resetUpdate }] = useUpdateSpecialMutation()
+    const handled_error_ref = useRef(null)
 
     const {
         data: special_response,
@@ -90,16 +92,33 @@ const useCreateSpecialController = () => {
                 : "Your special is now live for 30 days.",
             onConfirm: () => goBack(),
         })
-    }, [is_created, is_updated, is_edit, showInfoModal])
+        if (is_created) resetCreate()
+        if (is_updated) resetUpdate()
+    }, [is_created, is_updated, is_edit, showInfoModal, resetCreate, resetUpdate])
 
     useEffect(() => {
         const error = create_error || update_error
-        if (!error) return
-        showInfoModal({
-            title: "Unable to Save",
-            message: error?.data?.message || "Please try again.",
-        })
-    }, [create_error, update_error, showInfoModal])
+        if (!error || handled_error_ref.current === error) return
+
+        handled_error_ref.current = error
+
+        if (error?.data?.code === "AD_CREDITS_REQUIRED") {
+            showInfoModal({
+                title: "Ad Credit Needed",
+                message: error?.data?.message || "Buy 1 ad credit to post another special.",
+                button_text: "Buy Credits",
+                onConfirm: () => navigate(ROUTES.BUY_AD_CREDITS),
+            })
+        } else {
+            showInfoModal({
+                title: "Unable to Save",
+                message: error?.data?.message || "Please try again.",
+            })
+        }
+
+        if (create_error) resetCreate()
+        if (update_error) resetUpdate()
+    }, [create_error, update_error, showInfoModal, resetCreate, resetUpdate])
 
     return {
         values: {

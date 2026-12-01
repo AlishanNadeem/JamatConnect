@@ -4,6 +4,7 @@ import BusinessDetails from "../../screens/BusinessDetails"
 import BusinessJobs from "../../screens/BusinessJobs"
 import BusinessServices from "../../screens/BusinessServices"
 import BusinessSpecials from "../../screens/BusinessSpecials"
+import BuyAdCredits from "../../screens/BuyAdCredits"
 import Categories from "../../screens/Categories"
 import CreateBusiness from "../../screens/CreateBusiness"
 import CreateJob from "../../screens/CreateJob"
@@ -64,6 +65,7 @@ const AppStackNavigator = () => {
             <Stack.Screen name={ROUTES.WRITE_REVIEW} component={WriteReview} options={ROUTES_OPTIONS[ROUTES.WRITE_REVIEW]} />
             <Stack.Screen name={ROUTES.BUSINESS_JOBS} component={BusinessJobs} options={ROUTES_OPTIONS[ROUTES.BUSINESS_JOBS]} />
             <Stack.Screen name={ROUTES.BUSINESS_SPECIALS} component={BusinessSpecials} options={ROUTES_OPTIONS[ROUTES.BUSINESS_SPECIALS]} />
+            <Stack.Screen name={ROUTES.BUY_AD_CREDITS} component={BuyAdCredits} options={ROUTES_OPTIONS[ROUTES.BUY_AD_CREDITS]} />
             <Stack.Screen name={ROUTES.BUSINESS_SERVICES} component={BusinessServices} options={ROUTES_OPTIONS[ROUTES.BUSINESS_SERVICES]} />
             <Stack.Screen name={ROUTES.SPECIAL_DETAILS} component={SpecialDetails} options={ROUTES_OPTIONS[ROUTES.SPECIAL_DETAILS]} />
             <Stack.Screen name={ROUTES.CREATE_SPECIAL} component={CreateSpecial} options={ROUTES_OPTIONS[ROUTES.CREATE_SPECIAL]} />

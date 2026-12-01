@@ -8,7 +8,7 @@ export const specialApi = baseApi.injectEndpoints({
                 method: "POST",
                 body,
             }),
-            invalidatesTags: ["Specials", "MySpecials", "BusinessSpecials", "SpecialDetails"],
+            invalidatesTags: ["Specials", "MySpecials", "BusinessSpecials", "SpecialDetails", "AdCredits"],
         }),
         getSpecials: builder.query({
             query: (params) => ({
@@ -61,7 +61,7 @@ export const specialApi = baseApi.injectEndpoints({
                 url: `/special/toggle-active/${id}`,
                 method: "PATCH",
             }),
-            invalidatesTags: ["Specials", "MySpecials", "BusinessSpecials", "SpecialDetails"],
+            invalidatesTags: ["Specials", "MySpecials", "BusinessSpecials", "SpecialDetails", "AdCredits"],
         }),
         redeemSpecial: builder.mutation({
             query: (id) => ({

@@ -31,7 +31,7 @@ const MenuSection = ({ title, children }) => (
 
 const MyProfile = () => {
 
-    const { functions } = useMyProfileController()
+    const { values, functions } = useMyProfileController()
 
     return (
         <PrimaryLayout scrollable bottom_tab header>
@@ -73,6 +73,13 @@ const MyProfile = () => {
                         icon="gift"
                         label="Referrals"
                         onPress={functions.onReferrals}
+                    />
+                    <MenuDivider />
+                    <ProfileMenuItem
+                        icon="ticket"
+                        label="Ad Credits"
+                        value={String(values.ad_credits)}
+                        onPress={functions.onAdCredits}
                     />
                 </MenuSection>
 

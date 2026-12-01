@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, memo } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import colors from '../../helpers/colors';
-import { heightPixel, widthPixel } from '../../helpers/metrics';
+import { font, heightPixel, widthPixel } from '../../helpers/metrics';
 import { global_styles } from '../../helpers/styles';
 import Icon from '../Icon';
 import Row from '../Row';
@@ -96,7 +96,16 @@ const Button = ({
                     loading ? (
                         <ActivityIndicator color={button_type.color} />
                     ) : (
-                        <Row align='center' justify='center' gap={8} style={[global_styles.auto_width, { paddingHorizontal: button_size.padding_horizontal }]}>
+                        <Row
+                            align='center'
+                            justify='center'
+                            gap={8}
+                            style={[
+                                styles.content,
+                                global_styles.auto_width,
+                                { paddingHorizontal: button_size.padding_horizontal },
+                            ]}
+                        >
                             {typeof icon === "string" ? (
                                 <Icon name={icon} size={button_size.font_size + 6} color={button_type.color} />
                             ) : isValidElement(icon) ? (
@@ -107,12 +116,25 @@ const Button = ({
                             ) : icon ? (
                                 <Icon source={icon} size={button_size.font_size + 6} color={button_type.color} />
                             ) : null}
-                            {children && <Text align='center' size={button_size.font_size} color={button_type.color} weight='semibold'>{children}</Text>}
+                            {children ? (
+                                <Text
+                                    align='center'
+                                    size={button_size.font_size}
+                                    color={button_type.color}
+                                    weight='semibold'
+                                    style={[
+                                        styles.label,
+                                        { lineHeight: font(button_size.font_size) },
+                                    ]}
+                                >
+                                    {children}
+                                </Text>
+                            ) : null}
                         </Row>
                     )
                 }
             </LinearGradient>
-        </Touchable >
+        </Touchable>
     );
 };
 
@@ -126,5 +148,14 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         borderRadius: heightPixel(8),
         borderWidth: heightPixel(1),
+    },
+    content: {
+        flex: 1,
+        height: "100%",
+        alignSelf: "center",
+    },
+    label: {
+        textAlignVertical: "center",
+        includeFontPadding: false,
     },
 });

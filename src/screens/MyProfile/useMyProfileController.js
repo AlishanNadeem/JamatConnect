@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux"
 import { useModal } from "../../contexts/ModalContext"
 import { navigate } from "../../helpers/navigation"
 import { ROUTES } from "../../helpers/routes"
+import { useGetAdCreditBalanceQuery } from "../../redux/apis/AdCredit"
 import { authApi } from "../../redux/apis/Auth"
 import { baseApi } from "../../redux/apis/Base"
 import { clearCredentials } from "../../redux/slices/auth.slice"
@@ -12,6 +13,8 @@ const useMyProfileController = () => {
 
     const dispatch = useDispatch()
     const { showConfirmModal, showInfoModal } = useModal()
+    const { data: credit_response } = useGetAdCreditBalanceQuery()
+    const ad_credits = credit_response?.data?.ad_credits ?? 0
 
     const onMarketplace = useCallback(() => {
         navigate(ROUTES.MARKETPLACE)
@@ -35,6 +38,10 @@ const useMyProfileController = () => {
 
     const onReferrals = useCallback(() => {
         navigate(ROUTES.REFERRALS)
+    }, [])
+
+    const onAdCredits = useCallback(() => {
+        navigate(ROUTES.BUY_AD_CREDITS)
     }, [])
 
     const onConnect = useCallback(() => {
@@ -88,6 +95,9 @@ const useMyProfileController = () => {
     }, [dispatch, showConfirmModal])
 
     return {
+        values: {
+            ad_credits,
+        },
         functions: {
             onMyBusiness,
             onMarketplace,
@@ -95,6 +105,7 @@ const useMyProfileController = () => {
             onMyResume,
             onSavedBusinesses,
             onReferrals,
+            onAdCredits,
             onConnect,
             onChangePassword,
             onAboutUs,

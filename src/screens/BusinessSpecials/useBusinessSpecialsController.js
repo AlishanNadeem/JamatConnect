@@ -9,6 +9,7 @@ import {
     useClaimBillboardMutation,
     useGetMyBillboardQuery,
 } from "../../redux/apis/Billboard"
+import { useGetAdCreditBalanceQuery } from "../../redux/apis/AdCredit"
 import {
     useDeleteSpecialMutation,
     useGetMySpecialsQuery,
@@ -41,6 +42,13 @@ const useBusinessSpecialsController = () => {
         { business: business_id },
         { skip: !business_id },
     )
+
+    const {
+        data: credit_response,
+        refetch: refetch_credits,
+    } = useGetAdCreditBalanceQuery()
+
+    const ad_credits = credit_response?.data?.ad_credits ?? 0
 
     const [toggleActive, { isLoading: is_toggling }] = useToggleSpecialActiveMutation()
     const [deleteSpecial, { isLoading: is_deleting }] = useDeleteSpecialMutation()
@@ -77,19 +85,26 @@ const useBusinessSpecialsController = () => {
     const onRefresh = useCallback(() => {
         refetch()
         refetch_billboard()
-    }, [refetch, refetch_billboard])
+        refetch_credits()
+    }, [refetch, refetch_billboard, refetch_credits])
+
+    const promptBuyCredits = useCallback(() => {
+        showInfoModal({
+            title: "Ad Credit Needed",
+            message: "Your account needs 1 ad credit to post another live special.",
+            button_text: "Buy Credits",
+            onConfirm: () => navigate(ROUTES.BUY_AD_CREDITS),
+        })
+    }, [showInfoModal])
 
     const onCreate = useCallback(() => {
-        if (live_special) {
-            showInfoModal({
-                title: "Active Special Running",
-                message: "You already have one live special. Deactivate it or wait for it to expire before posting another.",
-            })
+        if (live_special && ad_credits < 1) {
+            promptBuyCredits()
             return
         }
 
         navigate(ROUTES.CREATE_SPECIAL, { business_id })
-    }, [business_id, live_special, showInfoModal])
+    }, [ad_credits, business_id, live_special, promptBuyCredits])
 
     const onVerifyCode = useCallback(() => {
         navigate(ROUTES.VERIFY_REDEMPTION, { business_id })
@@ -155,31 +170,36 @@ const useBusinessSpecialsController = () => {
     ])
 
     const onToggleActive = useCallback(async (item) => {
-        if (!item.is_active && live_special && String(live_special._id) !== String(item._id)) {
-            showInfoModal({
-                title: "Active Special Running",
-                message: "Deactivate your current live special before activating another.",
-            })
+        const needs_credit = !item.is_active && live_special && String(live_special._id) !== String(item._id)
+
+        if (needs_credit && ad_credits < 1) {
+            promptBuyCredits()
             return
         }
 
         const confirmed = await showConfirmModal({
             title: item.is_active ? "Deactivate Special" : "Activate Special",
             message: item.is_active
-                ? "This special will be hidden from the Specials feed."
-                : "This special will become visible again if it has not expired.",
+                ? "This special will be hidden from the Specials feed. The ad credit is not refunded."
+                : needs_credit
+                    ? "This uses 1 ad credit and the special will go live again if it has not expired."
+                    : "This special will become visible again if it has not expired.",
         })
         if (!confirmed) return
 
         try {
             await toggleActive(item._id).unwrap()
         } catch (error) {
+            if (error?.data?.code === "AD_CREDITS_REQUIRED") {
+                promptBuyCredits()
+                return
+            }
             showInfoModal({
                 title: "Unable to Update",
                 message: error?.data?.message || "Please try again.",
             })
         }
-    }, [live_special, showConfirmModal, showInfoModal, toggleActive])
+    }, [ad_credits, live_special, promptBuyCredits, showConfirmModal, showInfoModal, toggleActive])
 
     const onDelete = useCallback(async (item) => {
         const confirmed = await showConfirmModal({
