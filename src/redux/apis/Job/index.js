@@ -64,9 +64,10 @@ export const jobApi = baseApi.injectEndpoints({
             invalidatesTags: ["Jobs", "MyJobs", "JobApplications", "Businesses"],
         }),
         applyJob: builder.mutation({
-            query: (id) => ({
+            query: ({ id, message } = {}) => ({
                 url: `/job/apply/${id}`,
                 method: "POST",
+                body: message ? { message } : {},
             }),
             invalidatesTags: ["Jobs", "MyJobs", "JobApplications"],
         }),

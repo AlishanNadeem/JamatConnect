@@ -4,6 +4,7 @@ import Button from "../../components/Button"
 import Empty from "../../components/Empty"
 import FlatList from "../../components/FlatList"
 import Icon from "../../components/Icon"
+import Input from "../../components/Input"
 // import JobCard from "../../components/JobCard" // used by the hidden "More Jobs Like This" section
 import ResumeCard from "../../components/ResumeCard"
 import Row from "../../components/Row"
@@ -61,7 +62,7 @@ const JobDetails = () => {
             <View style={styles.apply_button}>
                 <Button
                     type={job.applied || job.closed ? "muted" : "primary"}
-                    disabled={job.applied || job.closed}
+                    disabled={job.applied || job.closed || Boolean(values.message_error)}
                     loading={values.is_applying}
                     onPress={functions.onApply}
                 >
@@ -186,6 +187,19 @@ const JobDetails = () => {
                             is_opening={values.is_resume_opening}
                             is_uploading={values.is_resume_uploading}
                             empty_description={null}
+                        />
+                    </View>
+                ) : null}
+
+                {values.show_message ? (
+                    <View style={[styles.card, styles.card_divided]}>
+                        <Input
+                            type="textarea"
+                            label="Message to employer"
+                            placeholder="Add a short note for the employer (optional)"
+                            value={values.message}
+                            onChangeText={functions.onChangeMessage}
+                            error={values.message_error}
                         />
                     </View>
                 ) : null}

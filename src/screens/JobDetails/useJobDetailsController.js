@@ -1,5 +1,5 @@
 import { useRoute } from "@react-navigation/native"
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Linking } from "react-native"
 import { useDispatch, useSelector } from "react-redux"
 import { useModal } from "../../contexts/ModalContext"
@@ -19,9 +19,12 @@ import { useToggleSavedJobMutation } from "../../redux/apis/User"
 import { selectEmploymentTypes, selectSavedJobIds, selectUser, selectWorkplaceTypes } from "../../redux/selectors"
 import { toggleSavedJob } from "../../redux/slices/general.slice"
 
+const MESSAGE_MAX_LENGTH = 1000
+
 const mapApplicant = (application) => {
 
     const applicant = application.applicant || {}
+    const message = typeof application.message === "string" ? application.message.trim() : ""
 
     return {
         _id: application._id,
@@ -32,6 +35,7 @@ const mapApplicant = (application) => {
         image_url: applicant.image_url,
         date: application.createdAt,
         has_resume: Boolean(application.resume),
+        message: message || null,
     }
 
 }
@@ -58,6 +62,7 @@ const useJobDetailsController = () => {
     const [deleteJob, { isSuccess: is_deleted, isLoading: is_deleting }] = useDeleteJobMutation()
     const [getResumeLink] = useGetApplicationResumeLinkMutation()
     const { values: resume_values, functions: resume_functions } = useResume()
+    const [message, setMessage] = useState("")
 
     const job = data?.data
     const business = job?.business
@@ -71,9 +76,14 @@ const useJobDetailsController = () => {
 
     const applicants = (applications_data?.data ?? []).map(mapApplicant)
     const similar_jobs = is_mine ? [] : (data?.similar_jobs ?? [])
+    const trimmed_message = message.trim()
+    const message_error = trimmed_message.length > MESSAGE_MAX_LENGTH
+        ? `Message must not exceed ${MESSAGE_MAX_LENGTH} characters`
+        : ""
 
     useEffect(() => {
         if (!is_applied) return
+        setMessage("")
         showInfoModal({
             title: "Application Sent",
             message: "You have successfully applied for this job.",
@@ -100,9 +110,14 @@ const useJobDetailsController = () => {
         })
     }, [is_closed, close_data])
 
+    const onChangeMessage = useCallback((text) => {
+        setMessage(text)
+    }, [])
+
     const onApply = useCallback(async () => {
 
         if (!id || job?.applied || job?.closed || is_applying || is_mine) return
+        if (trimmed_message.length > MESSAGE_MAX_LENGTH) return
 
         const resume_name = current_user?.resume?.name
 
@@ -113,9 +128,14 @@ const useJobDetailsController = () => {
                 : "You haven't added a resume. You can still apply, or add one from More Options > My Resume first. Do you want to apply?",
         })
 
-        if (confirmed) applyJob(id)
+        if (confirmed) {
+            applyJob({
+                id,
+                message: trimmed_message || undefined,
+            })
+        }
 
-    }, [current_user?.resume?.name, id, is_applying, is_mine, job?.applied, job?.closed])
+    }, [current_user?.resume?.name, id, is_applying, is_mine, job?.applied, job?.closed, trimmed_message])
 
     const onToggleClosed = useCallback(async () => {
 
@@ -209,6 +229,9 @@ const useJobDetailsController = () => {
             location_label: getLocationLabel({ location: job?.location, address: business?.address }),
             // Applicants can add or swap their resume right before applying.
             show_resume: Boolean(job) && !is_mine && !job?.applied && !job?.closed,
+            show_message: Boolean(job) && !is_mine && !job?.applied && !job?.closed,
+            message,
+            message_error,
             resume: resume_values.resume,
             is_resume_uploading: resume_values.is_uploading,
             is_resume_opening: resume_values.is_opening,
@@ -221,6 +244,7 @@ const useJobDetailsController = () => {
             onSimilarJobPress,
             onToggleSave,
             onApply,
+            onChangeMessage,
             onToggleClosed,
             onDelete,
             onEdit,
