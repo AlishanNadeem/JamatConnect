@@ -49,7 +49,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>We need camera access to take photos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>We need your location to show nearby results.</string>
+	<string>Jamat Connect uses your location to show where you are and nearby businesses, specials, and community content.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We need photo library access to select photos.</string>
 	<key>RCTNewArchEnabled</key>

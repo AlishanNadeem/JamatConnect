@@ -2966,6 +2966,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-community/geolocation@npm:^3.4.0":
+  version: 3.4.0
+  resolution: "@react-native-community/geolocation@npm:3.4.0"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/3899ef9e88bcb139f724a140149311502f2d1e1d060d928886cfbe653d8245e76f39ac9a869ae3993d71840dfb0bd063102decc19510396a9a6aec0e1ba5fc57
+  languageName: node
+  linkType: hard
+
 "@react-native-documents/picker@npm:^12.1.0":
   version: 12.1.0
   resolution: "@react-native-documents/picker@npm:12.1.0"
@@ -7206,6 +7216,7 @@ __metadata:
     "@react-native-community/cli": "npm:20.1.0"
     "@react-native-community/cli-platform-android": "npm:20.1.0"
     "@react-native-community/cli-platform-ios": "npm:20.1.0"
+    "@react-native-community/geolocation": "npm:^3.4.0"
     "@react-native-documents/picker": "npm:^12.1.0"
     "@react-native-firebase/app": "npm:^26.4.0"
     "@react-native-firebase/messaging": "npm:^26.4.0"

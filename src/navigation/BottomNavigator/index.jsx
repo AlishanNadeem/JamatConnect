@@ -52,16 +52,6 @@ const BottomNavigator = () => {
                 }}
             />
             <Tab.Screen
-                name={ROUTES.SPECIALS}
-                component={Specials}
-                options={{
-                    tabBarIcon: ({ focused }) => (
-                        <TabIcon name="tag" label="Specials" focused={focused} />
-                    ),
-                    ...ROUTES_OPTIONS[ROUTES.SPECIALS]
-                }}
-            />
-            <Tab.Screen
                 name={ROUTES.BUSINESSES}
                 component={Businesses}
                 options={{
@@ -69,6 +59,16 @@ const BottomNavigator = () => {
                         <TabIcon name="store" label="Businesses" focused={focused} />
                     ),
                     ...ROUTES_OPTIONS[ROUTES.BUSINESSES]
+                }}
+            />
+            <Tab.Screen
+                name={ROUTES.SPECIALS}
+                component={Specials}
+                options={{
+                    tabBarIcon: ({ focused }) => (
+                        <TabIcon name="tag" label="Specials" focused={focused} />
+                    ),
+                    ...ROUTES_OPTIONS[ROUTES.SPECIALS]
                 }}
             />
             <Tab.Screen

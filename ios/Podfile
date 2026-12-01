@@ -20,6 +20,7 @@ setup_permissions([
   'MediaLibrary',
   'PhotoLibrary',
   'Notifications',
+  'LocationWhenInUse',
 ])
 
 # React Native Firebase requires frameworks (dynamic via SPM by default on RN 0.75+)

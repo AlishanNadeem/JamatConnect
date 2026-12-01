@@ -1,5 +1,6 @@
 import { useFocusEffect } from "@react-navigation/native"
 import { useCallback } from "react"
+import useCurrentLocation from "../../hooks/useCurrentLocation"
 import { navigate } from "../../helpers/navigation"
 import { NAVIGATORS, ROUTES } from "../../helpers/routes"
 import { useGetActiveBillboardsQuery } from "../../redux/apis/Billboard"
@@ -26,12 +27,23 @@ const useHomeController = () => {
         isLoading: billboards_loading,
     } = useGetActiveBillboardsQuery()
 
+    const {
+        label: location_label,
+        status: location_status,
+        is_loading: location_loading,
+        refresh: refreshLocation,
+    } = useCurrentLocation()
+
     // Home stays mounted as a tab, so refresh the counts each time it comes into view.
     useFocusEffect(
         useCallback(() => {
             refetch_counts()
         }, [refetch_counts])
     )
+
+    const onLocationPress = useCallback(() => {
+        refreshLocation({ prompt_settings: true })
+    }, [refreshLocation])
 
     const categories = categories_response?.data ?? []
     const billboards = (billboards_response?.data ?? []).filter((slot) => slot?.special)
@@ -88,6 +100,9 @@ const useHomeController = () => {
             billboards_loading,
             counts,
             counts_loading,
+            location_label,
+            location_status,
+            location_loading,
         },
         functions: {
             onGrowCommunity,
@@ -97,6 +112,7 @@ const useHomeController = () => {
             onViewAllListings,
             onViewAllBusinesses,
             onBillboardPress,
+            onLocationPress,
         },
     }
 }

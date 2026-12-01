@@ -1,4 +1,4 @@
-import { AccessibilityInfo, StyleSheet, View } from "react-native"
+import { AccessibilityInfo, ActivityIndicator, StyleSheet, View } from "react-native"
 import { useEffect, useState } from "react"
 import LinearGradient from "react-native-linear-gradient"
 import { useSelector } from "react-redux"
@@ -278,6 +278,46 @@ const BrowseCategoriesTile = ({ categories, loading, onPress }) => {
     )
 }
 
+const LocationChip = ({ label, status, loading, onPress }) => {
+    const is_ready = status === "ready" && Boolean(label)
+    const needs_action = status === "denied" || status === "error"
+
+    const title = loading
+        ? "Finding location…"
+        : is_ready
+            ? label
+            : status === "denied"
+                ? "Enable location"
+                : status === "error"
+                    ? "Retry location"
+                    : "Current location"
+
+    return (
+        <Row align="center" gap={6} onPress={onPress} style={styles.location_chip}>
+            <View style={styles.location_leading}>
+                {loading ? (
+                    <ActivityIndicator
+                        size="small"
+                        color={colors.primary}
+                        style={styles.location_spinner}
+                    />
+                ) : (
+                    <Icon name="map-pin" size={14} color={colors.primary} />
+                )}
+            </View>
+            <Text size={12} weight="semibold" color={colors.primary} lines={1} style={styles.location_text}>
+                {title}
+            </Text>
+            <View style={styles.location_trailing}>
+                {is_ready ? <View style={styles.location_dot} /> : null}
+                {needs_action ? (
+                    <Icon name="chevron-right" size={12} color={colors.primary} />
+                ) : null}
+            </View>
+        </Row>
+    )
+}
+
 const Home = () => {
 
     const user = useSelector(selectUser)
@@ -288,6 +328,12 @@ const Home = () => {
             <View style={styles.container}>
                 {/* Greeting card hidden for now */}
                 {/* <GreetingCard user={user} /> */}
+                <LocationChip
+                    label={values.location_label}
+                    status={values.location_status}
+                    loading={values.location_loading}
+                    onPress={functions.onLocationPress}
+                />
                 {values.billboards_loading ? (
                     <Skeleton tone="green" height={heightPixel(122)} radius={widthPixel(14)} />
                 ) : (
@@ -315,6 +361,46 @@ const styles = StyleSheet.create({
     container: {
         gap: heightPixel(12),
         paddingTop: heightPixel(8),
+    },
+    location_chip: {
+        width: "auto",
+        alignSelf: "flex-start",
+        maxWidth: "100%",
+        height: heightPixel(32),
+        paddingLeft: widthPixel(10),
+        paddingRight: widthPixel(12),
+        borderRadius: heightPixel(999),
+        backgroundColor: colors.lightest_primary,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: "rgba(28, 111, 56, 0.16)",
+    },
+    location_leading: {
+        width: heightPixel(14),
+        height: heightPixel(14),
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        overflow: "hidden",
+    },
+    location_spinner: {
+        transform: [{ scale: 0.7 }],
+    },
+    location_text: {
+        flexShrink: 1,
+        lineHeight: heightPixel(16),
+    },
+    location_trailing: {
+        width: widthPixel(12),
+        height: heightPixel(12),
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+    },
+    location_dot: {
+        width: widthPixel(6),
+        height: widthPixel(6),
+        borderRadius: widthPixel(3),
+        backgroundColor: colors.light_primary,
     },
     tiles: {
         gap: heightPixel(10),
