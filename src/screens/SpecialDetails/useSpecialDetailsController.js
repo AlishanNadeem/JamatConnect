@@ -24,7 +24,13 @@ const useSpecialDetailsController = () => {
         refetch,
     } = useGetSpecialByIdQuery(id, { skip: !id })
 
-    const [redeem, { data: redeem_data, isSuccess: is_redeemed, isLoading: is_redeeming, error: redeem_error }] = useRedeemSpecialMutation()
+    const [redeem, {
+        data: redeem_data,
+        isSuccess: is_redeemed,
+        isLoading: is_redeeming,
+        error: redeem_error,
+        reset: resetRedeem,
+    }] = useRedeemSpecialMutation()
 
     const special = data?.data
     const business = special?.business
@@ -43,17 +49,25 @@ const useSpecialDetailsController = () => {
         return `Ends ${formatDate(special.expires_at)}`
     }, [special?.expires_at])
 
-    useEffect(() => {
-        if (!is_redeemed || !redeem_data?.data) return
+    const openRedeemSuccess = useCallback((redemption) => {
+        if (!redemption?.code) return
 
         navigate(ROUTES.REDEEM_SUCCESS, {
-            code: redeem_data.data.code,
+            code: redemption.code,
             special_title: special?.title,
             business_name: business?.name,
             discount: special?.discount,
-            expires_at: redeem_data.data.expires_at || special?.expires_at,
+            expires_at: redemption.expires_at || special?.expires_at,
+            status: redemption.status,
         })
-    }, [is_redeemed, redeem_data, special, business])
+    }, [special, business])
+
+    useEffect(() => {
+        if (!is_redeemed || !redeem_data?.data) return
+
+        openRedeemSuccess(redeem_data.data)
+        resetRedeem()
+    }, [is_redeemed, redeem_data, openRedeemSuccess, resetRedeem])
 
     useEffect(() => {
         if (!redeem_error) return
@@ -62,7 +76,8 @@ const useSpecialDetailsController = () => {
             title: "Redeem Failed",
             message,
         })
-    }, [redeem_error, showInfoModal])
+        resetRedeem()
+    }, [redeem_error, showInfoModal, resetRedeem])
 
     const onViewBusiness = useCallback(() => {
         if (!business?._id) return
@@ -70,19 +85,15 @@ const useSpecialDetailsController = () => {
     }, [business])
 
     const onRedeem = useCallback(async () => {
-        if (!id || is_mine || !is_available) return
+        if (!id || is_mine) return
 
+        // Already redeemed: always allow viewing the existing code, even if the deal expired.
         if (my_redemption?.code) {
-            navigate(ROUTES.REDEEM_SUCCESS, {
-                code: my_redemption.code,
-                special_title: special?.title,
-                business_name: business?.name,
-                discount: special?.discount,
-                expires_at: my_redemption.expires_at || special?.expires_at,
-                status: my_redemption.status,
-            })
+            openRedeemSuccess(my_redemption)
             return
         }
+
+        if (!is_available) return
 
         const confirmed = await showConfirmModal({
             title: "Redeem Special",
@@ -95,8 +106,7 @@ const useSpecialDetailsController = () => {
         is_mine,
         is_available,
         my_redemption,
-        special,
-        business,
+        openRedeemSuccess,
         showConfirmModal,
         redeem,
     ])
