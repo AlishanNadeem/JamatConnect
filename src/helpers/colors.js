@@ -21,7 +21,10 @@ const colors = {
     info: "#2563EB",
     light_info: "#E0EAFF",
     danger: "#F20026",
-    light_danger: "#FFE0E4"
+    light_danger: "#FFE0E4",
+
+    // brand accents
+    whatsapp: "#25D366",
 }
 
 export default colors

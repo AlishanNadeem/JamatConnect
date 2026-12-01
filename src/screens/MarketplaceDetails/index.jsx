@@ -3,6 +3,7 @@ import Badge from "../../components/Badge"
 import Button from "../../components/Button"
 import Empty from "../../components/Empty"
 import Icon from "../../components/Icon"
+import WhatsAppIcon from "../../components/WhatsAppIcon"
 import ImageGallery from "../../components/ImageGallery"
 import Row from "../../components/Row"
 import Text from "../../components/Text"
@@ -146,6 +147,15 @@ const MarketplaceDetails = () => {
                                 ) : null}
                             </View>
                         </Row>
+                        {!values.is_mine && values.whatsapp_url ? (
+                            <Button
+                                type="whatsapp"
+                                icon={<WhatsAppIcon />}
+                                onPress={functions.onConnectWhatsApp}
+                            >
+                                Connect on WhatsApp
+                            </Button>
+                        ) : null}
                     </View>
                 ) : null}
 
@@ -185,14 +195,6 @@ const MarketplaceDetails = () => {
                             </Row>
                         </View>
                     ) : (
-                        <>
-                        {values.whatsapp_url ? (
-                            <View style={styles.whatsapp}>
-                                <Button onPress={functions.onConnectWhatsApp}>
-                                    Connect on WhatsApp
-                                </Button>
-                            </View>
-                        ) : null}
                         <View style={styles.disclaimer}>
                             <Row align="center" gap={12}>
                                 <Icon
@@ -227,7 +229,6 @@ const MarketplaceDetails = () => {
                                 Jamat Connect does not guarantee listings or transactions.
                             </Text>
                         </View>
-                        </>
                     )
                 }
             </View>
@@ -265,12 +266,9 @@ const styles = StyleSheet.create({
     action_button: {
         flex: 1,
     },
-    whatsapp: {
-        marginTop: heightPixel(24),
-    },
     disclaimer: {
         gap: heightPixel(14),
-        marginTop: heightPixel(24),
+        marginTop: heightPixel(4),
         padding: widthPixel(14),
         borderRadius: heightPixel(16),
         backgroundColor: colors.white,

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { cloneElement, isValidElement, memo } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import colors from '../../helpers/colors';
@@ -47,6 +47,11 @@ const BUTTON_TYPES = {
         color: colors.white,
         border_color: colors.white,
     },
+    whatsapp: {
+        background: [colors.whatsapp, colors.whatsapp],
+        color: colors.white,
+        border_color: colors.transparent,
+    },
 }
 
 const Button = ({
@@ -92,7 +97,16 @@ const Button = ({
                         <ActivityIndicator color={button_type.color} />
                     ) : (
                         <Row align='center' justify='center' gap={8} style={[global_styles.auto_width, { paddingHorizontal: button_size.padding_horizontal }]}>
-                            {icon && <Icon source={icon} size={button_size.font_size + 6} />}
+                            {typeof icon === "string" ? (
+                                <Icon name={icon} size={button_size.font_size + 6} color={button_type.color} />
+                            ) : isValidElement(icon) ? (
+                                cloneElement(icon, {
+                                    size: icon.props.size ?? button_size.font_size + 6,
+                                    color: icon.props.color ?? button_type.color,
+                                })
+                            ) : icon ? (
+                                <Icon source={icon} size={button_size.font_size + 6} color={button_type.color} />
+                            ) : null}
                             {children && <Text align='center' size={button_size.font_size} color={button_type.color} weight='semibold'>{children}</Text>}
                         </Row>
                     )
