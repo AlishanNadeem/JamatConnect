@@ -1,6 +1,5 @@
 import { memo } from "react"
 import { StyleSheet, View } from "react-native"
-import LinearGradient from "react-native-linear-gradient"
 import colors from "../../helpers/colors"
 import { formatDate } from "../../helpers/date"
 import { heightPixel, widthPixel } from "../../helpers/metrics"
@@ -14,7 +13,6 @@ const MyListingCard = ({ data, onPress }) => {
 
     const {
         name,
-        description,
         category,
         formatted_price,
         image_url,
@@ -23,66 +21,41 @@ const MyListingCard = ({ data, onPress }) => {
         expires_at,
     } = data
 
+    const status_label = is_expired ? "Expired" : active ? "Active" : "Inactive"
+    const status_mode = is_expired ? "danger" : active ? "success" : "muted"
+    const meta = [
+        category?.name,
+        expires_at ? `Expires ${formatDate(expires_at)}` : null,
+    ].filter(Boolean).join(" · ")
+
     return (
         <Touchable onPress={onPress} style={styles.container}>
-            <View style={styles.cover_wrapper}>
-                <Image source={{ uri: image_url }} style={styles.cover} />
-                <LinearGradient
-                    colors={["transparent", "rgba(0, 0, 0, 0.35)"]}
-                    style={styles.cover_overlay}
-                />
-                <Row align="center" gap={8} style={styles.badges_row}>
-                    <Badge
-                        type="dot"
-                        label={active ? "Active" : "Inactive"}
-                        mode={active ? "success" : "muted"}
-                    />
-                </Row>
-            </View>
+            <Image source={{ uri: image_url }} style={styles.thumb} resize="cover" />
 
             <View style={styles.content}>
-                <Row align="center" justify="space-between">
-                    {
-                        category?.name ? (
-                            <Badge
-                                label={category?.name}
-                                mode="primary"
-                            />
-                        ) : null
-                    }
-                    {
-                        is_expired ? (
-                            <Badge
-                                type="dot"
-                                label="Expired"
-                                mode="danger"
-                            />
-                        ) : null
-                    }
-                </Row>
-
-                <Text size={17} weight="bold" lines={1}>
+                <Text size={14} weight="semibold" lines={1}>
                     {name}
                 </Text>
 
                 {formatted_price ? (
-                    <Text size={16} weight="bold" color={colors.primary}>
+                    <Text size={13} weight="bold" color={colors.primary} lines={1}>
                         {formatted_price}
                     </Text>
                 ) : null}
 
-                {description ? (
-                    <Text size={13} color={colors.dark_gray} lines={2}>
-                        {description}
-                    </Text>
-                ) : null}
-
-                {expires_at ? (
-                    <Text size={12} color={colors.gray}>
-                        Expires {formatDate(expires_at)}
+                {meta ? (
+                    <Text size={11} color={colors.gray} lines={1}>
+                        {meta}
                     </Text>
                 ) : null}
             </View>
+
+            <Badge
+                type="dot"
+                label={status_label}
+                mode={status_mode}
+                style={styles.status}
+            />
         </Touchable>
     )
 }
@@ -91,35 +64,30 @@ export default memo(MyListingCard)
 
 const styles = StyleSheet.create({
     container: {
-        borderRadius: heightPixel(22),
+        flexDirection: "row",
+        alignItems: "center",
+        gap: widthPixel(12),
+        padding: widthPixel(8),
+        borderRadius: heightPixel(12),
         backgroundColor: colors.white,
-        borderWidth: heightPixel(1),
+        borderWidth: StyleSheet.hairlineWidth,
         borderColor: colors.light_gray,
-        overflow: "hidden",
     },
-    cover_wrapper: {
-        position: "relative",
-        width: "100%",
-        height: heightPixel(152),
+    thumb: {
+        width: heightPixel(72),
+        height: heightPixel(72),
+        borderRadius: heightPixel(8),
         backgroundColor: colors.background,
-    },
-    cover: {
-        width: "100%",
-        height: "100%",
-    },
-    cover_overlay: {
-        ...StyleSheet.absoluteFill,
-        zIndex: 1,
-    },
-    badges_row: {
-        position: "absolute",
-        top: heightPixel(12),
-        right: widthPixel(12),
-        width: "auto",
+        flexShrink: 0,
     },
     content: {
-        gap: heightPixel(8),
-        paddingHorizontal: widthPixel(18),
-        paddingVertical: heightPixel(16),
-    }
+        flex: 1,
+        gap: heightPixel(3),
+        minWidth: 0,
+    },
+    status: {
+        flexShrink: 0,
+        paddingHorizontal: widthPixel(8),
+        paddingVertical: heightPixel(4),
+    },
 })

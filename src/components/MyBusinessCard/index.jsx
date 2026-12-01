@@ -1,8 +1,7 @@
 import { memo } from "react"
 import { StyleSheet, View } from "react-native"
-import LinearGradient from "react-native-linear-gradient"
 import colors from "../../helpers/colors"
-import { formatPhone, formatWebsite, getLocationLabel } from "../../helpers/general"
+import { getLocationLabel } from "../../helpers/general"
 import { heightPixel, widthPixel } from "../../helpers/metrics"
 import Badge from "../Badge"
 import Icon from "../Icon"
@@ -26,32 +25,11 @@ const STATUS_THEME = {
     },
 }
 
-const DetailChip = ({ icon, label }) => (
-    <View style={styles.detail_chip}>
-        <Icon
-            name={icon}
-            size={30}
-            space
-            rounded="half"
-            background={colors.white}
-            color={colors.primary}
-        />
-        <Text size={12} color={colors.dark_gray} lines={2} style={styles.detail_label}>
-            {label}
-        </Text>
-    </View>
-)
-
 const MyBusinessCard = ({ data, onPress }) => {
 
     const {
         name,
-        description,
         category,
-        email,
-        phone,
-        dialing_code,
-        website,
         address,
         image_url,
         logo_url,
@@ -60,98 +38,42 @@ const MyBusinessCard = ({ data, onPress }) => {
         active,
     } = data
 
-
     const status_theme = STATUS_THEME[status] ?? STATUS_THEME.pending
-    const phone_label = formatPhone(dialing_code, phone)
-    const website_label = formatWebsite(website)
     const location_label = getLocationLabel({ address })
-
-    const detail_items = [
-        location_label && { icon: "map-pin", label: location_label },
-        phone_label && { icon: "phone", label: phone_label },
-        email && { icon: "mail", label: email },
-        website_label && { icon: "globe", label: website_label },
-    ].filter(Boolean)
+    const thumb_url = logo_url || image_url
+    const meta = [
+        category?.name,
+        location_label,
+        !active ? "Inactive" : null,
+    ].filter(Boolean).join(" · ")
 
     return (
         <Touchable onPress={onPress} style={styles.container}>
-            <View style={styles.cover_wrapper}>
-                <Image source={{ uri: image_url }} style={styles.cover} />
-
-                <LinearGradient
-                    colors={["transparent", "rgba(0, 0, 0, 0.35)"]}
-                    style={styles.cover_overlay}
-                />
-
-                <Row align="center" gap={8} style={styles.badges_row}>
-                    {!active ? (
-                        <Badge mode="default" label="Inactive" />
-                    ) : null}
-                    <Badge
-                        type="dot"
-                        label={status_theme.label}
-                        mode={status_theme.mode}
-                    />
-                </Row>
-            </View>
+            <Image source={{ uri: thumb_url }} style={styles.thumb} resize="cover" />
 
             <View style={styles.content}>
-                <View style={styles.header}>
-                    <View style={styles.logo_frame}>
-                        <Icon
-                            rounded="full"
-                            source={{ uri: logo_url }}
-                            size={54}
-                            resize="cover"
-                        />
-                    </View>
+                <Row align="center" gap={4} style={styles.name_row}>
+                    <Text size={14} weight="semibold" lines={1} style={styles.name}>
+                        {name}
+                    </Text>
+                    {verified ? (
+                        <Icon name="badge-check" size={14} color={colors.primary} />
+                    ) : null}
+                </Row>
 
-                    <View style={styles.title_block}>
-                        <Row align="center" gap={6} style={styles.name_row}>
-                            <Text size={17} weight="bold" lines={1} style={styles.name}>
-                                {name}
-                            </Text>
-                            {verified ? (
-                                <Icon name="badge-check" size={18} color={colors.primary} />
-                            ) : null}
-                        </Row>
-
-                        {
-                            category?.name ? (
-                                <View style={styles.category_chip}>
-                                    <Text size={11} weight="semibold" color={colors.primary}>
-                                        {category.name}
-                                    </Text>
-                                </View>
-                            ) : null
-                        }
-                    </View>
-                </View>
-
-                {
-                    description ? (
-                        <Text size={13} color={colors.dark_gray} lines={2}>
-                            {description}
-                        </Text>
-                    ) : null
-                }
-
-                {
-                    detail_items.length ? (
-                        <View style={styles.details_grid}>
-                            {
-                                detail_items.map((item) => (
-                                    <DetailChip
-                                        key={item.icon}
-                                        icon={item.icon}
-                                        label={item.label}
-                                    />
-                                ))
-                            }
-                        </View>
-                    ) : null
-                }
+                {meta ? (
+                    <Text size={11} color={colors.gray} lines={1}>
+                        {meta}
+                    </Text>
+                ) : null}
             </View>
+
+            <Badge
+                type="dot"
+                label={status_theme.label}
+                mode={status_theme.mode}
+                style={styles.status}
+            />
         </Touchable>
     )
 }
@@ -160,82 +82,37 @@ export default memo(MyBusinessCard)
 
 const styles = StyleSheet.create({
     container: {
-        borderRadius: heightPixel(22),
+        flexDirection: "row",
+        alignItems: "center",
+        gap: widthPixel(12),
+        padding: widthPixel(8),
+        borderRadius: heightPixel(12),
         backgroundColor: colors.white,
-        borderWidth: heightPixel(1),
+        borderWidth: StyleSheet.hairlineWidth,
         borderColor: colors.light_gray,
-        overflow: "hidden",
     },
-    cover_wrapper: {
-        position: "relative",
-        width: "100%",
-        height: heightPixel(152),
+    thumb: {
+        width: heightPixel(72),
+        height: heightPixel(72),
+        borderRadius: heightPixel(8),
         backgroundColor: colors.background,
-    },
-    cover: {
-        width: "100%",
-        height: "100%",
-    },
-    cover_overlay: {
-        ...StyleSheet.absoluteFill,
-    },
-    badges_row: {
-        position: "absolute",
-        top: heightPixel(12),
-        right: widthPixel(12),
-        width: "auto",
+        flexShrink: 0,
     },
     content: {
-        gap: heightPixel(14),
-        paddingHorizontal: widthPixel(18),
-        paddingBottom: heightPixel(18),
-    },
-    header: {
-        gap: heightPixel(10),
-    },
-    logo_frame: {
-        alignSelf: "flex-start",
-        marginTop: heightPixel(-28),
-        padding: heightPixel(3),
-        borderRadius: heightPixel(30),
-        backgroundColor: colors.white,
-        borderWidth: heightPixel(1),
-        borderColor: colors.light_gray,
-    },
-    title_block: {
-        gap: heightPixel(8),
+        flex: 1,
+        gap: heightPixel(3),
+        minWidth: 0,
     },
     name_row: {
         width: "auto",
         maxWidth: "100%",
-        alignSelf: "flex-start",
     },
     name: {
         flexShrink: 1,
     },
-    category_chip: {
-        alignSelf: "flex-start",
-        paddingHorizontal: widthPixel(10),
-        paddingVertical: heightPixel(5),
-        borderRadius: heightPixel(8),
-        backgroundColor: colors.lightest_primary,
-    },
-    details_grid: {
-        // flexDirection: "row",
-        // flexWrap: "wrap",
-        gap: widthPixel(10),
-    },
-    detail_chip: {
-        width: "100%",
-        flexDirection: "row",
-        alignItems: "center",
-        gap: widthPixel(10),
-        paddingHorizontal: widthPixel(10),
-        paddingVertical: heightPixel(10),
-        borderRadius: heightPixel(14),
-        backgroundColor: colors.background,
-    },
-    detail_label: {
-        flex: 1,
+    status: {
+        flexShrink: 0,
+        paddingHorizontal: widthPixel(8),
+        paddingVertical: heightPixel(4),
     },
 })

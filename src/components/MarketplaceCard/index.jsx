@@ -7,7 +7,7 @@ import Image from "../Image"
 import Text from "../Text"
 import Touchable from "../Touchable"
 
-const CARD_GAP = widthPixel(12)
+const CARD_GAP = widthPixel(10)
 const MARKETPLACE_CARD_WIDTH = (SCREEN_WIDTH - (GLOBAL_HORIZONTAL_PADDING * 2) - CARD_GAP) / 2
 
 const MarketplaceCard = ({ data, onPress }) => {
@@ -21,6 +21,7 @@ const MarketplaceCard = ({ data, onPress }) => {
     } = data
 
     const posted_at = formatDate(createdAt, { show_time_ago: true })
+    const meta = [category?.name, posted_at].filter(Boolean).join(" · ")
 
     return (
         <Touchable onPress={onPress} style={styles.container}>
@@ -31,21 +32,16 @@ const MarketplaceCard = ({ data, onPress }) => {
             />
             <View style={styles.content}>
                 {formatted_price ? (
-                    <Text weight="bold" size={18}>
+                    <Text weight="bold" size={14} lines={1}>
                         {formatted_price}
                     </Text>
                 ) : null}
-                <Text lines={2}>
+                <Text size={12} lines={2} style={styles.name}>
                     {name}
                 </Text>
-                {category?.name ? ( 
-                    <Text size={11} weight="semibold" color={colors.primary} lines={1}>
-                        {category.name}
-                    </Text>
-                ) : null}
-                {posted_at ? (
-                    <Text size={11} color={colors.gray} lines={1} align="right">
-                        Posted {posted_at}
+                {meta ? (
+                    <Text size={10} color={colors.gray} lines={1}>
+                        {meta}
                     </Text>
                 ) : null}
             </View>
@@ -58,20 +54,24 @@ export default memo(MarketplaceCard)
 const styles = StyleSheet.create({
     container: {
         width: MARKETPLACE_CARD_WIDTH,
-        borderRadius: heightPixel(16),
+        borderRadius: heightPixel(12),
         backgroundColor: colors.white,
-        borderWidth: heightPixel(1),
+        borderWidth: StyleSheet.hairlineWidth,
         borderColor: colors.light_gray,
         overflow: "hidden",
     },
     image: {
         width: "100%",
-        height: heightPixel(120),
+        height: heightPixel(96),
         backgroundColor: colors.background,
     },
     content: {
-        gap: heightPixel(6),
-        paddingHorizontal: widthPixel(10),
-        paddingVertical: heightPixel(10),
+        gap: heightPixel(3),
+        paddingHorizontal: widthPixel(8),
+        paddingTop: heightPixel(8),
+        paddingBottom: heightPixel(9),
+    },
+    name: {
+        lineHeight: heightPixel(16),
     },
 })
