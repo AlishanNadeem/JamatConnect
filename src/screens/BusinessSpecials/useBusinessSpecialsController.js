@@ -80,8 +80,16 @@ const useBusinessSpecialsController = () => {
     }, [refetch, refetch_billboard])
 
     const onCreate = useCallback(() => {
+        if (live_special) {
+            showInfoModal({
+                title: "Active Special Running",
+                message: "You already have one live special. Deactivate it or wait for it to expire before posting another.",
+            })
+            return
+        }
+
         navigate(ROUTES.CREATE_SPECIAL, { business_id })
-    }, [business_id])
+    }, [business_id, live_special, showInfoModal])
 
     const onVerifyCode = useCallback(() => {
         navigate(ROUTES.VERIFY_REDEMPTION, { business_id })
@@ -147,6 +155,14 @@ const useBusinessSpecialsController = () => {
     ])
 
     const onToggleActive = useCallback(async (item) => {
+        if (!item.is_active && live_special && String(live_special._id) !== String(item._id)) {
+            showInfoModal({
+                title: "Active Special Running",
+                message: "Deactivate your current live special before activating another.",
+            })
+            return
+        }
+
         const confirmed = await showConfirmModal({
             title: item.is_active ? "Deactivate Special" : "Activate Special",
             message: item.is_active
@@ -163,7 +179,7 @@ const useBusinessSpecialsController = () => {
                 message: error?.data?.message || "Please try again.",
             })
         }
-    }, [showConfirmModal, showInfoModal, toggleActive])
+    }, [live_special, showConfirmModal, showInfoModal, toggleActive])
 
     const onDelete = useCallback(async (item) => {
         const confirmed = await showConfirmModal({
