@@ -26,8 +26,29 @@ setup_permissions([
 # React Native Firebase requires frameworks (dynamic via SPM by default on RN 0.75+)
 use_frameworks! :linkage => :dynamic
 
+# Google Maps iOS Utils does not support dynamic frameworks; keep those pods static.
+pre_install do |installer|
+  static_pods = %w[
+    GoogleMaps
+    Google-Maps-iOS-Utils
+    react-native-maps
+    react-native-maps-Google
+  ]
+  installer.pod_targets.each do |pod|
+    next unless static_pods.include?(pod.name) || pod.name.start_with?('react-native-maps')
+
+    def pod.build_type
+      Pod::BuildType.static_library
+    end
+  end
+end
+
 target 'JamatConnect' do
   config = use_native_modules!
+
+  # Enable Google Maps provider for react-native-maps on iOS.
+  rn_maps_path = '../node_modules/react-native-maps'
+  pod 'react-native-maps/Google', :path => rn_maps_path
 
   use_react_native!(
     :path => config[:reactNativePath],
@@ -58,6 +79,21 @@ target 'JamatConnect' do
           flags = [flags] if flags.is_a?(String)
           build_config.build_settings['OTHER_LDFLAGS'] = flags + ['-framework', 'React']
         end
+      end
+    end
+
+    # react-native-image-picker uses UTTypeImage but omits UniformTypeIdentifiers
+    # from its podspec, which fails when pods are built as dynamic frameworks.
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'react-native-image-picker'
+
+      target.build_configurations.each do |build_config|
+        flags = build_config.build_settings['OTHER_LDFLAGS'] || ['$(inherited)']
+        flags = [flags] if flags.is_a?(String)
+        next if flags.include?('UniformTypeIdentifiers')
+
+        build_config.build_settings['OTHER_LDFLAGS'] =
+          flags + ['-framework', 'UniformTypeIdentifiers']
       end
     end
   end

@@ -4,6 +4,7 @@ import React_RCTAppDelegate
 import ReactAppDependencyProvider
 import RNBootSplash
 import FirebaseCore
+import GoogleMaps
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -16,6 +17,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+    // Must be the first call when using Google Maps on iOS.
+    GMSServices.provideAPIKey("AIzaSyBz4PFMHJo4ENQ8FpCeLEhT60BCN1sP_aU")
+
     FirebaseApp.configure()
 
     let delegate = ReactNativeDelegate()

@@ -239,7 +239,8 @@ const PickLocation = () => {
                         Map didn’t load
                     </Text>
                     <Text size={12} color={colors.gray} align="center">
-                        On Android this usually means Maps SDK for Android isn’t enabled for your API key, or the emulator has no Google Play services.
+                        Usually Maps SDK isn’t enabled for your API key
+                        {Platform.OS === "android" ? ", or the emulator has no Google Play services" : ""}.
                     </Text>
                 </View>
             ) : null}
