@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, memo } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import colors from '../../helpers/colors';
-import { font, heightPixel, widthPixel } from '../../helpers/metrics';
+import { heightPixel, widthPixel } from '../../helpers/metrics';
 import { global_styles } from '../../helpers/styles';
 import Icon from '../Icon';
 import Row from '../Row';
@@ -122,10 +122,7 @@ const Button = ({
                                     size={button_size.font_size}
                                     color={button_type.color}
                                     weight='semibold'
-                                    style={[
-                                        styles.label,
-                                        { lineHeight: font(button_size.font_size) },
-                                    ]}
+                                    style={styles.label}
                                 >
                                     {children}
                                 </Text>
