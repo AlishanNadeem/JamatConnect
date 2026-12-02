@@ -17,9 +17,19 @@ const HeaderTitle = ({ title, type = "primary", has_back_button = false }) => {
                     style={styles.logo}
                     resize="contain"
                 />
-                <Text size={20} weight="bold" color={colors.dark_primary}>
-                    {APP_NAME}
-                </Text>
+                <View style={styles.brand_text}>
+                    <Text size={20} weight="bold" color={colors.dark_primary}>
+                        {APP_NAME}
+                    </Text>
+                    <Text
+                        size={8}
+                        weight="semibold"
+                        color={colors.dark_primary}
+                        style={styles.tagline}
+                    >
+                        TRUST. COMMUNITY. GROWTH.
+                    </Text>
+                </View>
             </View>
         )
     }
@@ -47,6 +57,12 @@ const styles = StyleSheet.create({
     logo: {
         width: heightPixel(44),
         height: heightPixel(44),
+    },
+    brand_text: {
+        gap: heightPixel(2),
+    },
+    tagline: {
+        letterSpacing: 1.4,
     },
     title_with_back: {
         paddingLeft: GLOBAL_HORIZONTAL_PADDING / 2,

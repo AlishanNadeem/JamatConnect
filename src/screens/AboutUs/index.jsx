@@ -1,9 +1,8 @@
+import { useNavigation } from "@react-navigation/native"
 import { StyleSheet, View } from "react-native"
 import LinearGradient from "react-native-linear-gradient"
-import { useNavigation } from "@react-navigation/native"
-import images from "../../assets/images"
+import BrandMark from "../../components/BrandMark"
 import Icon from "../../components/Icon"
-import Image from "../../components/Image"
 import Row from "../../components/Row"
 import Text from "../../components/Text"
 import { APP_NAME } from "../../config/env"
@@ -48,11 +47,7 @@ const AboutUs = () => {
                     <View style={styles.circle_one} />
                     <View style={styles.circle_two} />
 
-                    <Image
-                        source={images.full_logo_white}
-                        style={styles.hero_logo}
-                        resize="contain"
-                    />
+                    <BrandMark size="lg" tone="light" />
                     <View style={styles.hero_text}>
                         <Text size={14} align="center" color={colors.lightest_primary}>
                             Local businesses, jobs, and marketplace — in one community app.
@@ -174,10 +169,6 @@ const styles = StyleSheet.create({
         backgroundColor: "rgba(255,255,255,0.06)",
         bottom: -widthPixel(30),
         left: -widthPixel(20),
-    },
-    hero_logo: {
-        width: widthPixel(140),
-        height: heightPixel(176),
     },
     hero_text: {
         gap: heightPixel(6),

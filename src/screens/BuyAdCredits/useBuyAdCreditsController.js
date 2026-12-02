@@ -26,7 +26,7 @@ const useBuyAdCreditsController = () => {
     const [confirmPurchase, { isLoading: is_confirming }] = useConfirmAdCreditPurchaseMutation()
 
     const balance = data?.data
-    const unit_price_cents = balance?.unit_price_cents ?? 199
+    const unit_price_cents = balance?.unit_price_cents ?? 786
     const currency = balance?.currency ?? "aud"
     const ad_credits = balance?.ad_credits ?? 0
 

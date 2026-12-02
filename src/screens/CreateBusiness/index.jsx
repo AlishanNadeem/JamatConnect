@@ -83,7 +83,7 @@ const CreateBusiness = () => {
                         <View style={styles.footer_button}>
                             <Button
                                 onPress={values.is_last_step
-                                    ? values.formik.handleSubmit
+                                    ? functions.onSubmitPress
                                     : functions.onNext}
                                 loading={values.is_loading}
                             >

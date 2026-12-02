@@ -82,7 +82,12 @@ const step_schemas = [
             .min(10, "Phone number must be at least 10 digits")
             .required("Phone number is required"),
         website: Yup.string()
-            .transform((value) => value || null)
+            .transform((value) => {
+                const trimmed = typeof value === "string" ? value.trim() : value
+                if (!trimmed) return null
+                if (/^https?:\/\//i.test(trimmed)) return trimmed
+                return `https://${trimmed}`
+            })
             .url("Invalid website URL")
             .nullable(),
     }),
@@ -108,14 +113,9 @@ const step_schemas = [
         hours: Yup.array(),
     }),
     Yup.object({
-        services: Yup.array(),
+        services: Yup.array().default([]),
     }),
 ]
-
-const create_business_schema = step_schemas.reduce(
-    (schema, step_schema) => schema.concat(step_schema),
-    Yup.object(),
-)
 
 const createDefaultHours = () => BUSINESS_DAYS.map((day) => ({
     day,
@@ -303,92 +303,98 @@ const useCreateBusinessController = () => {
 
     }, [business, empty_initial])
 
+    const submitBusiness = useCallback(async (values) => {
+        const website = typeof values.website === "string" ? values.website.trim() : values.website
+        const normalized_website = website
+            ? (/^https?:\/\//i.test(website) ? website : `https://${website}`)
+            : undefined
+
+        const payload_values = {
+            name: values.name,
+            description: values.description,
+            category: values.category?.id,
+            email: values.email || undefined,
+            phone: values.phone,
+            country_code: values.country_code,
+            dialing_code: values.dialing_code,
+            website: normalized_website,
+            address: {
+                formatted: values.address.formatted,
+                country: values.address.country,
+                state: values.address.state,
+                city: values.address.city,
+                latitude: values.address.latitude ?? 0,
+                longitude: values.address.longitude ?? 0,
+            },
+            hours: values.hours.map(({ day, open, close, closed }) => ({
+                day,
+                open: closed ? "" : formatTime(open),
+                close: closed ? "" : formatTime(close),
+                closed,
+            })),
+        }
+
+        if (!is_edit || values.logo?.type) {
+            payload_values.logo = values.logo
+        }
+
+        if (!is_edit || values.image?.type) {
+            payload_values.image = values.image
+        }
+
+        const draft_services = Array.isArray(values.services) ? values.services : []
+
+        try {
+            const payload = convertToFormData(payload_values)
+            const response = is_edit
+                ? await update({ id: business_id, body: payload }).unwrap()
+                : await create(payload).unwrap()
+
+            const saved_business_id = response?.data?._id || business_id
+            let services_failed = 0
+
+            if (saved_business_id && draft_services.length) {
+                for (const service of draft_services) {
+                    try {
+                        await createService({
+                            business: saved_business_id,
+                            name: service.name,
+                            description: service.description,
+                            price: Number(service.price),
+                        }).unwrap()
+                    } catch {
+                        services_failed += 1
+                    }
+                }
+            }
+
+            const services_note = !draft_services.length
+                ? ""
+                : services_failed === 0
+                    ? " Services were saved too."
+                    : services_failed === draft_services.length
+                        ? " Business saved, but services could not be added. You can add them later."
+                        : ` Business saved. ${draft_services.length - services_failed} service(s) added; some could not be saved.`
+
+            showInfoModal({
+                title: "Thank You!",
+                message: (is_edit
+                    ? "Your business has been updated successfully."
+                    : "Your business has been submitted successfully.") + services_note,
+                onConfirm: goBack,
+            })
+        } catch (error) {
+            showInfoModal({
+                title: "Unable to Save",
+                message: error?.data?.message || "Please try again.",
+            })
+        }
+    }, [business_id, create, createService, is_edit, showInfoModal, update])
+
     const formik = useFormik({
         initialValues: initial,
         enableReinitialize: true,
-        validationSchema: create_business_schema,
-        onSubmit: async (values) => {
-            const payload_values = {
-                name: values.name,
-                description: values.description,
-                category: values.category?.id,
-                email: values.email || undefined,
-                phone: values.phone,
-                country_code: values.country_code,
-                dialing_code: values.dialing_code,
-                website: values.website || undefined,
-                address: {
-                    formatted: values.address.formatted,
-                    country: values.address.country,
-                    state: values.address.state,
-                    city: values.address.city,
-                    latitude: values.address.latitude ?? 0,
-                    longitude: values.address.longitude ?? 0,
-                },
-                hours: values.hours.map(({ day, open, close, closed }) => ({
-                    day,
-                    open: closed ? "" : formatTime(open),
-                    close: closed ? "" : formatTime(close),
-                    closed,
-                })),
-            }
-
-            if (!is_edit || values.logo?.type) {
-                payload_values.logo = values.logo
-            }
-
-            if (!is_edit || values.image?.type) {
-                payload_values.image = values.image
-            }
-
-            const payload = convertToFormData(payload_values)
-            const draft_services = Array.isArray(values.services) ? values.services : []
-
-            try {
-                const response = is_edit
-                    ? await update({ id: business_id, body: payload }).unwrap()
-                    : await create(payload).unwrap()
-
-                const saved_business_id = response?.data?._id || business_id
-                let services_failed = 0
-
-                if (saved_business_id && draft_services.length) {
-                    for (const service of draft_services) {
-                        try {
-                            await createService({
-                                business: saved_business_id,
-                                name: service.name,
-                                description: service.description,
-                                price: Number(service.price),
-                            }).unwrap()
-                        } catch {
-                            services_failed += 1
-                        }
-                    }
-                }
-
-                const services_note = !draft_services.length
-                    ? ""
-                    : services_failed === 0
-                        ? " Services were saved too."
-                        : services_failed === draft_services.length
-                            ? " Business saved, but services could not be added. You can add them later."
-                            : ` Business saved. ${draft_services.length - services_failed} service(s) added; some could not be saved.`
-
-                showInfoModal({
-                    title: "Thank You!",
-                    message: (is_edit
-                        ? "Your business has been updated successfully."
-                        : "Your business has been submitted successfully.") + services_note,
-                    onConfirm: goBack,
-                })
-            } catch (error) {
-                showInfoModal({
-                    title: "Unable to Save",
-                    message: error?.data?.message || "Please try again.",
-                })
-            }
-        },
+        onSubmit: submitBusiness,
     })
 
     useEffect(() => {
@@ -486,6 +492,24 @@ const useCreateBusinessController = () => {
         }
     }, [current_step, formik])
 
+    const validateAllSteps = useCallback(async () => {
+        for (let step_index = 0; step_index < step_schemas.length; step_index += 1) {
+            try {
+                await step_schemas[step_index].validate(formik.values, { abortEarly: false })
+            } catch (error) {
+                applyValidationErrors(formik, error)
+                setCurrentStep(step_index)
+                showInfoModal({
+                    title: "Almost there",
+                    message: "Please fix the highlighted fields before submitting.",
+                })
+                return false
+            }
+        }
+
+        return true
+    }, [formik, showInfoModal])
+
     const onNext = useCallback(async () => {
         const is_valid = await validateCurrentStep()
         if (!is_valid) return
@@ -496,6 +520,13 @@ const useCreateBusinessController = () => {
     const onBack = useCallback(() => {
         setCurrentStep((step) => Math.max(step - 1, 0))
     }, [])
+
+    const onSubmitPress = useCallback(async () => {
+        const is_valid = await validateAllSteps()
+        if (!is_valid) return
+
+        await submitBusiness(formik.values)
+    }, [formik.values, submitBusiness, validateAllSteps])
 
     const is_first_step = current_step === 0
     const is_last_step = current_step === FORM_STEPS.length - 1
@@ -525,6 +556,7 @@ const useCreateBusinessController = () => {
             onRemoveService,
             onNext,
             onBack,
+            onSubmitPress,
         },
     }
 }
