@@ -1,119 +1,132 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef } from "react"
+import { Animated, Easing } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useDispatch } from "react-redux"
-import { APP_NAME } from "../../config/env"
-import { SCREEN_WIDTH } from "../../helpers/metrics"
+import { reset } from "../../helpers/navigation"
+import { ROUTES } from "../../helpers/routes"
 import { completeOnboarding } from "../../redux/slices/general.slice"
 
-export const SLIDE_WIDTH = SCREEN_WIDTH
-
-const AUTO_SCROLL_INTERVAL = 4000
-
-const DATA = [
-    {
-        id: "1",
-        icon: "store",
-        title: "Discover Local Businesses",
-        description: `Find trusted community businesses and support the people around you on ${APP_NAME}.`,
-    },
-    {
-        id: "2",
-        icon: "briefcase",
-        title: "Find Community Jobs",
-        description: "Browse open roles from local businesses and apply in just a few taps.",
-    },
-    {
-        id: "3",
-        icon: "shopping-bag",
-        title: "Shop the Marketplace",
-        description: "Buy and sell within your community — list items, find deals, and trade with ease.",
-    },
-]
-
 const useOnboardingController = () => {
-
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
 
-    const flatlist_ref = useRef(null)
-    const paused_ref = useRef(false)
-    const index_ref = useRef(0)
-    const view_config = useRef({ viewAreaCoveragePercentThreshold: 50 }).current
-
-    const [current_index, setCurrentIndex] = useState(0)
-
-    const is_last = current_index === DATA.length - 1
-
-    const onViewableItemsChanged = useRef(({ viewableItems }) => {
-        if (viewableItems.length > 0) {
-            const index = viewableItems[0].index ?? 0
-            index_ref.current = index
-            setCurrentIndex(index)
-        }
-    }).current
+    const emblem_opacity = useRef(new Animated.Value(0)).current
+    const emblem_scale = useRef(new Animated.Value(0.55)).current
+    const emblem_rotate = useRef(new Animated.Value(-1)).current
+    const wordmark_opacity = useRef(new Animated.Value(0)).current
+    const wordmark_translate = useRef(new Animated.Value(18)).current
+    const tagline_opacity = useRef(new Animated.Value(0)).current
+    const tagline_translate = useRef(new Animated.Value(18)).current
+    const subtitle_opacity = useRef(new Animated.Value(0)).current
+    const subtitle_translate = useRef(new Animated.Value(18)).current
+    const cta_opacity = useRef(new Animated.Value(0)).current
+    const cta_translate = useRef(new Animated.Value(18)).current
 
     useEffect(() => {
+        const fade_up = (opacity, translate, delay) => Animated.parallel([
+            Animated.timing(opacity, {
+                toValue: 1,
+                duration: 600,
+                delay,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver: true,
+            }),
+            Animated.timing(translate, {
+                toValue: 0,
+                duration: 600,
+                delay,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver: true,
+            }),
+        ])
 
-        const interval = setInterval(() => {
-            if (paused_ref.current) return
+        Animated.sequence([
+            Animated.parallel([
+                Animated.timing(emblem_opacity, {
+                    toValue: 1,
+                    duration: 1000,
+                    easing: Easing.bezier(0.2, 0.8, 0.2, 1),
+                    useNativeDriver: true,
+                }),
+                Animated.timing(emblem_scale, {
+                    toValue: 1,
+                    duration: 1000,
+                    easing: Easing.bezier(0.2, 0.8, 0.2, 1),
+                    useNativeDriver: true,
+                }),
+                Animated.timing(emblem_rotate, {
+                    toValue: 0,
+                    duration: 1000,
+                    easing: Easing.bezier(0.2, 0.8, 0.2, 1),
+                    useNativeDriver: true,
+                }),
+            ]),
+            Animated.parallel([
+                fade_up(wordmark_opacity, wordmark_translate, 0),
+                fade_up(tagline_opacity, tagline_translate, 150),
+                fade_up(subtitle_opacity, subtitle_translate, 300),
+                fade_up(cta_opacity, cta_translate, 500),
+            ]),
+        ]).start()
+    }, [
+        cta_opacity,
+        cta_translate,
+        emblem_opacity,
+        emblem_rotate,
+        emblem_scale,
+        subtitle_opacity,
+        subtitle_translate,
+        tagline_opacity,
+        tagline_translate,
+        wordmark_opacity,
+        wordmark_translate,
+    ])
 
-            const next_index = (index_ref.current + 1) % DATA.length
-            flatlist_ref.current?.scrollToIndex({ index: next_index, animated: true })
-        }, AUTO_SCROLL_INTERVAL)
-
-        return () => clearInterval(interval)
-
-    }, [])
-
-    const onSkip = useCallback(() => {
+    const finish = useCallback((route) => {
         dispatch(completeOnboarding())
+        reset(route)
     }, [dispatch])
 
-    const onNext = useCallback(() => {
-        if (is_last) {
-            onSkip()
-            return
-        }
-
-        flatlist_ref.current?.scrollToIndex({
-            index: current_index + 1,
-            animated: true,
-        })
-    }, [current_index, is_last, onSkip])
-
-    const onScrollBeginDrag = useCallback(() => {
-        paused_ref.current = true
-    }, [])
-
-    const onScrollEndDrag = useCallback(() => {
-        paused_ref.current = false
-    }, [])
-
-    const getItemLayout = useCallback((_, index) => ({
-        length: SLIDE_WIDTH,
-        offset: SLIDE_WIDTH * index,
-        index,
-    }), [])
-
-    const keyExtractor = useCallback((item) => item.id, [])
+    const onGetStarted = useCallback(() => {
+        finish(ROUTES.LOGIN)
+    }, [finish])
 
     return {
         values: {
-            slides: DATA,
-            current_index,
-            is_last,
             insets,
-            flatlist_ref,
-            view_config,
+            animations: {
+                emblem: {
+                    opacity: emblem_opacity,
+                    transform: [
+                        { scale: emblem_scale },
+                        {
+                            rotate: emblem_rotate.interpolate({
+                                inputRange: [-1, 0],
+                                outputRange: ["-45deg", "0deg"],
+                            }),
+                        },
+                    ],
+                },
+                wordmark: {
+                    opacity: wordmark_opacity,
+                    transform: [{ translateY: wordmark_translate }],
+                },
+                tagline: {
+                    opacity: tagline_opacity,
+                    transform: [{ translateY: tagline_translate }],
+                },
+                subtitle: {
+                    opacity: subtitle_opacity,
+                    transform: [{ translateY: subtitle_translate }],
+                },
+                cta: {
+                    opacity: cta_opacity,
+                    transform: [{ translateY: cta_translate }],
+                },
+            },
         },
         functions: {
-            onNext,
-            onSkip,
-            onViewableItemsChanged,
-            onScrollBeginDrag,
-            onScrollEndDrag,
-            getItemLayout,
-            keyExtractor,
+            onGetStarted,
         },
     }
 }

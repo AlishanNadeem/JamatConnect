@@ -1,105 +1,106 @@
-import { useCallback } from "react"
-import { FlatList, StyleSheet, View } from "react-native"
-import LinearGradient from "react-native-linear-gradient"
+import { Animated, StyleSheet, View } from "react-native"
+import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg"
 import images from "../../assets/images"
 import Button from "../../components/Button"
-import Icon from "../../components/Icon"
+import Image from "../../components/Image"
 import Text from "../../components/Text"
+import { APP_NAME } from "../../config/env"
 import colors from "../../helpers/colors"
-import { GLOBAL_HORIZONTAL_PADDING, heightPixel, widthPixel } from "../../helpers/metrics"
+import { heightPixel, SCREEN_WIDTH, widthPixel } from "../../helpers/metrics"
 import PrimaryLayout from "../../layouts/PrimaryLayout"
-import useOnboardingController, { SLIDE_WIDTH } from "./useOnboardingController"
+import useOnboardingController from "./useOnboardingController"
+
+const GLOW_SIZE = Math.min(SCREEN_WIDTH * 0.88, widthPixel(340))
+const EMBLEM_SIZE = widthPixel(168)
 
 const Onboarding = () => {
-
     const { values, functions } = useOnboardingController()
-
-    const renderItem = useCallback(({ item }) => (
-        <View style={styles.item}>
-            <View style={styles.icon_ring}>
-                <View style={styles.icon_wrap}>
-                    <Icon
-                        name={item.icon}
-                        size={36}
-                        color={colors.primary}
-                    />
-                </View>
-            </View>
-            <View style={styles.item_text}>
-                <Text align="center" size={24} weight="bold">
-                    {item.title}
-                </Text>
-                <Text align="center" size={15} color={colors.dark_gray} lines={3}>
-                    {item.description}
-                </Text>
-            </View>
-        </View>
-    ), [])
+    const { animations, insets } = values
 
     return (
         <PrimaryLayout padding_horizontal={false} top={false}>
-            <View style={styles.content}>
-                <LinearGradient
-                    colors={[colors.dark_primary, colors.primary, colors.light_primary]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={[styles.hero, { paddingTop: values.insets.top }]}
+            <View style={styles.screen}>
+                <View style={styles.glow_wrap} pointerEvents="none">
+                    <Svg width={GLOW_SIZE} height={GLOW_SIZE}>
+                        <Defs>
+                            <RadialGradient id="splashGlow" cx="50%" cy="50%" r="50%">
+                                <Stop offset="0%" stopColor={colors.primary} stopOpacity="0.16" />
+                                <Stop offset="45%" stopColor={colors.primary} stopOpacity="0.07" />
+                                <Stop offset="100%" stopColor={colors.primary} stopOpacity="0" />
+                            </RadialGradient>
+                        </Defs>
+                        <Rect width={GLOW_SIZE} height={GLOW_SIZE} fill="url(#splashGlow)" />
+                    </Svg>
+                </View>
+
+                <View
+                    style={[
+                        styles.content,
+                        {
+                            paddingTop: insets.top + heightPixel(48),
+                            paddingBottom: heightPixel(150) + Math.max(insets.bottom, heightPixel(12)),
+                        },
+                    ]}
                 >
-                    <View style={styles.circle_one} />
-                    <View style={styles.circle_two} />
-                    <View style={styles.circle_three} />
-                    <View style={styles.logo_badge}>
-                        <Icon source={images.logo} size={140} />
-                    </View>
-                </LinearGradient>
+                    <View style={styles.brand}>
+                        <Animated.View style={[styles.emblem_wrap, animations.emblem]}>
+                            <Image
+                                source={images.logo}
+                                style={styles.emblem}
+                                resize="contain"
+                            />
+                        </Animated.View>
 
-                <View style={styles.panel}>
-                    <FlatList
-                        ref={values.flatlist_ref}
-                        data={values.slides}
-                        renderItem={renderItem}
-                        horizontal
-                        pagingEnabled
-                        bounces={false}
-                        showsHorizontalScrollIndicator={false}
-                        keyExtractor={functions.keyExtractor}
-                        onViewableItemsChanged={functions.onViewableItemsChanged}
-                        viewabilityConfig={values.view_config}
-                        getItemLayout={functions.getItemLayout}
-                        onScrollBeginDrag={functions.onScrollBeginDrag}
-                        onScrollEndDrag={functions.onScrollEndDrag}
-                        style={styles.list}
-                    />
-
-                    <View style={styles.footer}>
-                        <View style={styles.pagination}>
-                            {values.slides.map((item, index) => (
-                                <View
-                                    key={item.id}
-                                    style={[
-                                        styles.dot,
-                                        index === values.current_index ? styles.dot_active : styles.dot_inactive,
-                                    ]}
-                                />
-                            ))}
-                        </View>
-
-                        <View style={styles.actions}>
-                            <Button onPress={functions.onNext}>
-                                {values.is_last ? "Get Started" : "Next"}
-                            </Button>
+                        <Animated.View style={[styles.wordmark_wrap, animations.wordmark]}>
                             <Text
                                 align="center"
-                                size={14}
-                                weight="semibold"
-                                color={values.is_last ? colors.transparent : colors.dark_gray}
-                                onPress={values.is_last ? undefined : functions.onSkip}
+                                size={22}
+                                weight="bold"
+                                color={colors.dark_primary}
                             >
-                                Skip
+                                {APP_NAME}
                             </Text>
-                        </View>
+                        </Animated.View>
+
+                        <Animated.View style={[styles.tagline_wrap, animations.tagline]}>
+                            <Text
+                                align="center"
+                                size={11}
+                                weight="semibold"
+                                color={colors.dark_primary}
+                                style={styles.tagline}
+                            >
+                                TRUST. COMMUNITY. GROWTH.
+                            </Text>
+                        </Animated.View>
+
+                        <Animated.View style={[styles.subtitle_wrap, animations.subtitle]}>
+                            <Text align="center" size={15} color={colors.gray} style={styles.subtitle}>
+                                Discover trusted community businesses.
+                            </Text>
+                            <Text align="center" size={15} color={colors.gray} style={styles.subtitle}>
+                                Let's grow together.
+                            </Text>
+                            <Text align="center" size={15} color={colors.gray} style={styles.subtitle}>
+                                Built for the Jamat.
+                            </Text>
+                        </Animated.View>
                     </View>
                 </View>
+
+                <Animated.View
+                    style={[
+                        styles.cta,
+                        {
+                            paddingBottom: Math.max(insets.bottom, heightPixel(20)) + heightPixel(12),
+                        },
+                        animations.cta,
+                    ]}
+                >
+                    <Button size="lg" onPress={functions.onGetStarted}>
+                        Get started
+                    </Button>
+                </Animated.View>
             </View>
         </PrimaryLayout>
     )
@@ -108,120 +109,57 @@ const Onboarding = () => {
 export default Onboarding
 
 const styles = StyleSheet.create({
+    screen: {
+        flex: 1,
+        backgroundColor: colors.white,
+    },
+    glow_wrap: {
+        position: "absolute",
+        top: heightPixel(72),
+        alignSelf: "center",
+        width: GLOW_SIZE,
+        height: GLOW_SIZE,
+    },
     content: {
         flex: 1,
-        backgroundColor: colors.background,
-    },
-    hero: {
-        flex: 1,
-        alignItems: "center",
         justifyContent: "center",
-        overflow: "hidden",
-        paddingBottom: heightPixel(40),
+        paddingHorizontal: widthPixel(32),
     },
-    circle_one: {
+    brand: {
+        alignItems: "center",
+        marginTop: heightPixel(-36),
+        gap: heightPixel(4),
+    },
+    emblem_wrap: {
+        marginBottom: heightPixel(18),
+    },
+    emblem: {
+        width: EMBLEM_SIZE,
+        height: EMBLEM_SIZE,
+    },
+    wordmark_wrap: {
+        alignItems: "center",
+    },
+    tagline_wrap: {
+        marginTop: heightPixel(8),
+    },
+    tagline: {
+        letterSpacing: 2,
+    },
+    subtitle_wrap: {
+        marginTop: heightPixel(16),
+        alignItems: "center",
+        gap: heightPixel(2),
+        paddingHorizontal: widthPixel(8),
+    },
+    subtitle: {
+        lineHeight: heightPixel(24),
+    },
+    cta: {
         position: "absolute",
-        top: heightPixel(-40),
-        right: widthPixel(-40),
-        width: widthPixel(180),
-        height: widthPixel(180),
-        borderRadius: widthPixel(90),
-        backgroundColor: "rgba(255, 255, 255, 0.1)",
-    },
-    circle_two: {
-        position: "absolute",
-        bottom: heightPixel(20),
-        left: widthPixel(-50),
-        width: widthPixel(150),
-        height: widthPixel(150),
-        borderRadius: widthPixel(75),
-        backgroundColor: "rgba(255, 255, 255, 0.08)",
-    },
-    circle_three: {
-        position: "absolute",
-        top: heightPixel(80),
-        left: widthPixel(40),
-        width: widthPixel(50),
-        height: widthPixel(50),
-        borderRadius: widthPixel(25),
-        backgroundColor: "rgba(255, 255, 255, 0.12)",
-    },
-    logo_badge: {
-        width: heightPixel(168),
-        height: heightPixel(168),
-        borderRadius: heightPixel(84),
-        backgroundColor: colors.white,
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: heightPixel(4),
-        borderColor: "rgba(255, 255, 255, 0.35)",
-    },
-    panel: {
-        marginTop: heightPixel(-28),
-        paddingTop: heightPixel(28),
-        paddingBottom: heightPixel(12),
-        borderTopLeftRadius: heightPixel(28),
-        borderTopRightRadius: heightPixel(28),
-        backgroundColor: colors.white,
-        gap: heightPixel(22),
-    },
-    list: {
-        flexGrow: 0,
-    },
-    item: {
-        width: SLIDE_WIDTH,
-        alignItems: "center",
-        gap: heightPixel(18),
-        minHeight: heightPixel(190),
-        justifyContent: "center",
-        paddingHorizontal: GLOBAL_HORIZONTAL_PADDING,
-    },
-    icon_ring: {
-        width: heightPixel(92),
-        height: heightPixel(92),
-        borderRadius: heightPixel(46),
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: colors.lightest_primary,
-        borderWidth: heightPixel(1),
-        borderColor: colors.light_primary,
-    },
-    icon_wrap: {
-        width: heightPixel(72),
-        height: heightPixel(72),
-        borderRadius: heightPixel(36),
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: colors.white,
-    },
-    item_text: {
-        gap: heightPixel(10),
-        paddingHorizontal: widthPixel(12),
-        minHeight: heightPixel(90),
-    },
-    footer: {
-        gap: heightPixel(22),
-        paddingHorizontal: GLOBAL_HORIZONTAL_PADDING,
-    },
-    pagination: {
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "center",
-        gap: widthPixel(8),
-    },
-    dot: {
-        height: heightPixel(8),
-        borderRadius: heightPixel(20),
-    },
-    dot_active: {
-        width: widthPixel(28),
-        backgroundColor: colors.primary,
-    },
-    dot_inactive: {
-        width: heightPixel(8),
-        backgroundColor: colors.lightest_primary,
-    },
-    actions: {
-        gap: heightPixel(14),
+        left: 0,
+        right: 0,
+        bottom: 0,
+        paddingHorizontal: widthPixel(28),
     },
 })
