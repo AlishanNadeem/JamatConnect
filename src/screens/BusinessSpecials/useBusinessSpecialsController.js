@@ -129,10 +129,6 @@ const useBusinessSpecialsController = () => {
         navigate(ROUTES.CREATE_SPECIAL, { business_id })
     }, [ad_credits, business_id, live_special, promptBuyCredits])
 
-    const onVerifyCode = useCallback(() => {
-        navigate(ROUTES.VERIFY_REDEMPTION, { business_id })
-    }, [business_id])
-
     const onSpecialPress = useCallback((item) => {
         navigate(ROUTES.SPECIAL_DETAILS, { _id: String(item._id) })
     }, [])
@@ -334,7 +330,6 @@ const useBusinessSpecialsController = () => {
         functions: {
             onRefresh,
             onCreate,
-            onVerifyCode,
             onClaimBillboard,
             onSpecialPress,
             onEdit,

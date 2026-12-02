@@ -64,6 +64,10 @@ const useHomeController = () => {
         navigate(ROUTES.CATEGORIES)
     }, [])
 
+    const onViewBulletin = useCallback(() => {
+        navigate(ROUTES.BULLETIN)
+    }, [])
+
     const onViewAllSpecials = useCallback(() => {
         navigate(NAVIGATORS.BOTTOM, {
             screen: ROUTES.SPECIALS,
@@ -107,6 +111,7 @@ const useHomeController = () => {
         functions: {
             onGrowCommunity,
             onViewAllCategories,
+            onViewBulletin,
             onViewAllSpecials,
             onViewAllJobs,
             onViewAllListings,

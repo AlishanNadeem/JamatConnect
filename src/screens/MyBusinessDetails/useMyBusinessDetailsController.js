@@ -39,15 +39,11 @@ const useMyBusinessDetailsController = () => {
         data,
         isLoading,
         isError,
-    } = useGetBusinessByIdQuery(
-        { id, jobs: true },
-        { skip: !id },
-    )
+    } = useGetBusinessByIdQuery(id, { skip: !id })
 
     const [toggleActive, { data: toggle_data, isSuccess: is_toggled, isLoading: is_toggling }] = useToggleBusinessActiveMutation()
 
     const business = data?.data ?? {}
-    const preview_jobs = Array.isArray(business.jobs) ? business.jobs : []
 
     const {
         name,
@@ -160,47 +156,42 @@ const useMyBusinessDetailsController = () => {
         {
             key: "edit",
             icon: "pencil",
-            title: "Edit Listing",
-            subtitle: "Profile & photos",
+            title: "Edit listing",
             background: colors.lightest_primary,
             color: colors.primary,
             onPress: "onEditListing",
         },
         {
-            key: "job",
-            icon: "briefcase",
-            title: "Post a Job",
-            subtitle: "Hire talent",
-            background: colors.light_info,
-            color: colors.info,
-            onPress: "onPostJob",
-        },
-        {
             key: "special",
             icon: "tag",
             title: "Specials",
-            subtitle: "Post & verify",
             background: colors.light_danger,
             color: colors.danger,
             onPress: "onManageSpecials",
         },
         {
+            key: "verify",
+            icon: "qr-code",
+            title: "Verify code",
+            background: colors.light_warning,
+            color: colors.warning,
+            onPress: "onVerifyCode",
+        },
+        {
             key: "services",
             icon: "list",
             title: "Services",
-            subtitle: "Name, price & more",
             background: colors.light_success,
             color: colors.success,
             onPress: "onManageServices",
         },
         {
-            key: "public",
-            icon: "eye",
-            title: "View Public",
-            subtitle: "See live page",
-            background: colors.light_warning,
-            color: colors.warning,
-            onPress: "onViewPublic",
+            key: "job",
+            icon: "briefcase",
+            title: "Jobs",
+            background: colors.light_info,
+            color: colors.info,
+            onPress: "onManageJobs",
         },
     ], [])
 
@@ -214,21 +205,8 @@ const useMyBusinessDetailsController = () => {
         navigate(ROUTES.BUSINESS_DETAILS, { _id: id, tab: "reviews" })
     }, [id])
 
-    const onViewAllJobs = useCallback(() => {
-        if (!id) return
-        navigate(ROUTES.BUSINESS_JOBS, { _id: id })
-    }, [id])
-
     const onEditListing = useCallback(() => {
         navigate(ROUTES.CREATE_BUSINESS, { _id: id })
-    }, [id])
-
-    const onViewPublic = useCallback(() => {
-        navigate(ROUTES.BUSINESS_DETAILS, { _id: id })
-    }, [id])
-
-    const onPostJob = useCallback(() => {
-        navigate(ROUTES.CREATE_JOB, { business_id: id })
     }, [id])
 
     const onManageSpecials = useCallback(() => {
@@ -236,15 +214,20 @@ const useMyBusinessDetailsController = () => {
         navigate(ROUTES.BUSINESS_SPECIALS, { _id: id })
     }, [id])
 
+    const onVerifyCode = useCallback(() => {
+        if (!id) return
+        navigate(ROUTES.VERIFY_REDEMPTION, { business_id: id })
+    }, [id])
+
     const onManageServices = useCallback(() => {
         if (!id) return
         navigate(ROUTES.BUSINESS_SERVICES, { _id: id })
     }, [id])
 
-    const onJobPress = useCallback((job) => {
-        if (!job?._id) return
-        navigate(ROUTES.JOB_DETAILS, { _id: String(job._id) })
-    }, [])
+    const onManageJobs = useCallback(() => {
+        if (!id) return
+        navigate(ROUTES.BUSINESS_JOBS, { _id: id })
+    }, [id])
 
     const onToggleActive = useCallback(async () => {
         if (!id || is_toggling) return
@@ -272,10 +255,10 @@ const useMyBusinessDetailsController = () => {
 
     const action_handlers = {
         onEditListing,
-        onPostJob,
         onManageSpecials,
+        onVerifyCode,
         onManageServices,
-        onViewPublic,
+        onManageJobs,
     }
 
     return {
@@ -295,7 +278,6 @@ const useMyBusinessDetailsController = () => {
             contact_items,
             manage_actions,
             stats,
-            preview_jobs,
             preview_reviews,
             review_count,
             rating_average,
@@ -306,13 +288,10 @@ const useMyBusinessDetailsController = () => {
         functions: {
             onOpenLink,
             onViewAllReviews,
-            onViewAllJobs,
             onEditListing,
-            onPostJob,
             onManageSpecials,
             onManageServices,
-            onViewPublic,
-            onJobPress,
+            onManageJobs,
             onToggleActive,
             action_handlers,
         },

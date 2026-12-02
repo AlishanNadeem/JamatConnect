@@ -88,6 +88,7 @@ export const ROUTES = {
     // App
     HOME: "Home",
     SPECIALS: "Specials",
+    BULLETIN: "Bulletin",
     SPECIAL_DETAILS: "SpecialDetails",
     CREATE_SPECIAL: "CreateSpecial",
     REDEEM_SUCCESS: "RedeemSuccess",
@@ -149,6 +150,7 @@ export const ROUTES_OPTIONS = {
     [ROUTES.MY_PROFILE]: tabScreen("More Options"),
 
     // Stack screens with back
+    [ROUTES.BULLETIN]: backScreen("Monthly Bulletin"),
     [ROUTES.SPECIAL_DETAILS]: backScreen("Special Details"),
     [ROUTES.CREATE_SPECIAL]: backScreen("Post a Special"),
     [ROUTES.REDEEM_SUCCESS]: backScreen("Your Deal"),

@@ -29,6 +29,11 @@ const useBusinessJobsController = () => {
         refetch()
     }, [refetch])
 
+    const onCreate = useCallback(() => {
+        if (!business_id) return
+        navigate(ROUTES.CREATE_JOB, { business_id })
+    }, [business_id])
+
     const onJobPress = useCallback((item) => {
         if (!item?._id) return
         navigate(ROUTES.JOB_DETAILS, { _id: String(item._id) })
@@ -53,12 +58,13 @@ const useBusinessJobsController = () => {
                     }
                     : {
                         title: "No Jobs Yet",
-                        description: "Jobs for this business will appear here.",
+                        description: "Post your first job for this business.",
                     },
         },
         functions: {
             onRefresh,
             onSearchChange: onChange,
+            onCreate,
             onJobPress,
         },
     }

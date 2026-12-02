@@ -65,7 +65,8 @@ export const appendFormDataValue = (form_data, key, value) => {
         return
     }
 
-    form_data.append(key, value)
+    // React Native FormData expects strings for non-file fields.
+    form_data.append(key, typeof value === "string" ? value : String(value))
 
 }
 

@@ -1,7 +1,6 @@
 import { StyleSheet, View } from "react-native"
 import Button from "../../components/Button"
 import FlatList from "../../components/FlatList"
-import Row from "../../components/Row"
 import SpecialCard from "../../components/SpecialCard"
 import Text from "../../components/Text"
 import Touchable from "../../components/Touchable"
@@ -16,18 +15,9 @@ const BusinessSpecials = () => {
     return (
         <PrimaryLayout header>
             <View style={styles.container}>
-                <Row gap={10}>
-                    <View style={styles.flex}>
-                        <Button size="sm" onPress={functions.onCreate}>
-                            Post Special
-                        </Button>
-                    </View>
-                    <View style={styles.flex}>
-                        <Button size="sm" type="secondary" onPress={functions.onVerifyCode}>
-                            Verify Code
-                        </Button>
-                    </View>
-                </Row>
+                <Button size="sm" onPress={functions.onCreate}>
+                    Post Special
+                </Button>
 
                 <View style={styles.sponsored_box}>
                     <Text size={13} weight="bold">

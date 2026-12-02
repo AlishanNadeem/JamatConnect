@@ -183,10 +183,17 @@ const applyValidationErrors = (formik, error) => {
     error.inner.forEach(({ path, message }) => {
         errors = setIn(errors, path, message)
         touched = setIn(touched, path, true)
+        // Nested object fields (e.g. category.id) also need the parent marked
+        // so screens that check formik.touched.category still show errors.
+        if (path?.includes(".")) {
+            touched = setIn(touched, path.split(".")[0], true)
+        }
     })
 
     formik.setErrors(errors)
-    formik.setTouched(touched, true)
+    // Do not re-validate: Formik has no validationSchema, so shouldValidate=true
+    // would clear the Yup errors we just applied.
+    formik.setTouched(touched, false)
 }
 
 const ADDRESS_PICK_ERROR_FIELDS = [
@@ -309,6 +316,23 @@ const useCreateBusinessController = () => {
             ? (/^https?:\/\//i.test(website) ? website : `https://${website}`)
             : undefined
 
+        const address = {
+            formatted: values.address.formatted,
+            country: values.address.country,
+            state: values.address.state,
+            city: values.address.city,
+            latitude: Number(values.address.latitude),
+            longitude: Number(values.address.longitude),
+        }
+
+        const hours = values.hours.map(({ day, open, close, closed }) => ({
+            day,
+            open: closed ? "" : formatTime(open),
+            close: closed ? "" : formatTime(close),
+            closed: Boolean(closed),
+        }))
+
+        // Send nested objects as JSON strings so multipart + Joi jsonField parse reliably.
         const payload_values = {
             name: values.name,
             description: values.description,
@@ -318,20 +342,8 @@ const useCreateBusinessController = () => {
             country_code: values.country_code,
             dialing_code: values.dialing_code,
             website: normalized_website,
-            address: {
-                formatted: values.address.formatted,
-                country: values.address.country,
-                state: values.address.state,
-                city: values.address.city,
-                latitude: values.address.latitude ?? 0,
-                longitude: values.address.longitude ?? 0,
-            },
-            hours: values.hours.map(({ day, open, close, closed }) => ({
-                day,
-                open: closed ? "" : formatTime(open),
-                close: closed ? "" : formatTime(close),
-                closed,
-            })),
+            address: JSON.stringify(address),
+            hours: JSON.stringify(hours),
         }
 
         if (!is_edit || values.logo?.type) {
@@ -384,9 +396,12 @@ const useCreateBusinessController = () => {
                 onConfirm: goBack,
             })
         } catch (error) {
+            const validation_errors = Array.isArray(error?.data?.errors)
+                ? error.data.errors.filter(Boolean).join("\n")
+                : ""
             showInfoModal({
                 title: "Unable to Save",
-                message: error?.data?.message || "Please try again.",
+                message: validation_errors || error?.data?.message || "Please try again.",
             })
         }
     }, [business_id, create, createService, is_edit, showInfoModal, update])
@@ -499,9 +514,12 @@ const useCreateBusinessController = () => {
             } catch (error) {
                 applyValidationErrors(formik, error)
                 setCurrentStep(step_index)
+                const first_error = error?.inner?.[0]?.message || error?.message
                 showInfoModal({
                     title: "Almost there",
-                    message: "Please fix the highlighted fields before submitting.",
+                    message: first_error
+                        ? `${first_error}`
+                        : "Please fix the highlighted fields before submitting.",
                 })
                 return false
             }
@@ -525,8 +543,9 @@ const useCreateBusinessController = () => {
         const is_valid = await validateAllSteps()
         if (!is_valid) return
 
+        // Read latest values at press time (avoids submitting a stale Formik snapshot).
         await submitBusiness(formik.values)
-    }, [formik.values, submitBusiness, validateAllSteps])
+    }, [formik, submitBusiness, validateAllSteps])
 
     const is_first_step = current_step === 0
     const is_last_step = current_step === FORM_STEPS.length - 1

@@ -1,11 +1,13 @@
 import { AccessibilityInfo, ActivityIndicator, StyleSheet, View } from "react-native"
 import { useEffect, useState } from "react"
+import dayjs from "dayjs"
 import LinearGradient from "react-native-linear-gradient"
 import { useSelector } from "react-redux"
 import Icon from "../../components/Icon"
 import Row from "../../components/Row"
 import Skeleton from "../../components/Skeleton"
 import Text from "../../components/Text"
+import Touchable from "../../components/Touchable"
 import SponsoredBillboard from "../../components/SponsoredBillboard"
 import { APP_NAME } from "../../config/env"
 import Avatar from "../../components/Avatar"
@@ -278,6 +280,56 @@ const BrowseCategoriesTile = ({ categories, loading, onPress }) => {
     )
 }
 
+const BulletinTile = ({ count, loading, onPress }) => {
+    const month = dayjs().format("MMMM")
+    const caption = loading
+        ? "Loading this month's ads…"
+        : typeof count === "number"
+            ? `${count} ad${count === 1 ? "" : "s"} from local businesses`
+            : "Monthly member deals"
+
+    return (
+        <Touchable onPress={onPress} style={styles.bulletin_tile}>
+            <LinearGradient
+                colors={[colors.dark_primary, colors.primary]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+            />
+            <Row align="center" gap={12}>
+                <Icon
+                    name="book-open"
+                    size={40}
+                    space
+                    rounded="half"
+                    background="rgba(255,255,255,0.16)"
+                    color={colors.white}
+                />
+                <View style={styles.browse_tile_text}>
+                    <Row align="center" gap={8}>
+                        <Text size={14} weight="bold" color={colors.white} lines={1} style={styles.bulletin_title}>
+                            {month} Bulletin
+                        </Text>
+                        <View style={styles.new_badge}>
+                            <Text size={9} weight="bold" color={colors.white}>
+                                NEW
+                            </Text>
+                        </View>
+                    </Row>
+                    {loading ? (
+                        <Skeleton width="70%" style={styles.line_skeleton} />
+                    ) : (
+                        <Text size={12} color="rgba(255,255,255,0.8)" lines={1}>
+                            {caption}
+                        </Text>
+                    )}
+                </View>
+                <Icon name="chevron-right" size={18} color={colors.white} />
+            </Row>
+        </Touchable>
+    )
+}
+
 const LocationChip = ({ label, status, loading, onPress }) => {
     const is_ready = status === "ready" && Boolean(label)
     const needs_action = status === "denied" || status === "error"
@@ -342,6 +394,11 @@ const Home = () => {
                     />
                 )}
                 <DashboardTiles counts={values.counts} loading={values.counts_loading} functions={functions} />
+                <BulletinTile
+                    count={values.counts.specials}
+                    loading={values.counts_loading}
+                    onPress={functions.onViewBulletin}
+                />
                 <BrowseCategoriesTile
                     categories={values.categories}
                     loading={values.categories_loading}
@@ -437,6 +494,22 @@ const styles = StyleSheet.create({
     browse_tile_text: {
         flex: 1,
         gap: heightPixel(2),
+    },
+    bulletin_tile: {
+        borderRadius: widthPixel(16),
+        paddingHorizontal: widthPixel(12),
+        paddingVertical: heightPixel(14),
+        overflow: "hidden",
+        backgroundColor: colors.primary,
+    },
+    bulletin_title: {
+        flexShrink: 1,
+    },
+    new_badge: {
+        backgroundColor: colors.accent,
+        borderRadius: heightPixel(4),
+        paddingHorizontal: widthPixel(6),
+        paddingVertical: heightPixel(2),
     },
     card: {
         position: "relative",

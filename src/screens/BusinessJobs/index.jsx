@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native"
+import Button from "../../components/Button"
 import FlatList from "../../components/FlatList"
 import Input from "../../components/Input"
 import JobCard from "../../components/JobCard"
@@ -13,6 +14,9 @@ const BusinessJobs = () => {
     return (
         <PrimaryLayout header>
             <View style={styles.container}>
+                <Button size="sm" onPress={functions.onCreate}>
+                    Post Job
+                </Button>
                 <Input
                     placeholder="Search jobs"
                     icon="search"
