@@ -16,6 +16,7 @@ import {
     useUpdateBusinessMutation,
 } from "../../redux/apis/Business"
 import { useGetBusinessCategoriesQuery } from "../../redux/apis/BusinessCategory"
+import { useCreateServiceMutation } from "../../redux/apis/Service"
 import { selectUser } from "../../redux/selectors"
 import { hasValidCoordinates } from "../../services/places"
 
@@ -39,6 +40,11 @@ export const FORM_STEPS = [
         key: "hours",
         title: "Hours",
         subtitle: "Set your weekly schedule",
+    },
+    {
+        key: "services",
+        title: "Services",
+        subtitle: "Optional — add what you offer",
     },
 ]
 
@@ -100,6 +106,9 @@ const step_schemas = [
     }),
     Yup.object({
         hours: Yup.array(),
+    }),
+    Yup.object({
+        services: Yup.array(),
     }),
 ]
 
@@ -205,8 +214,9 @@ const useCreateBusinessController = () => {
     const image_field_ref = useRef(null)
     const [current_step, setCurrentStep] = useState(0)
 
-    const [create, { isSuccess: is_created, isLoading: is_creating }] = useCreateBusinessMutation()
-    const [update, { isSuccess: is_updated, isLoading: is_updating }] = useUpdateBusinessMutation()
+    const [create, { isLoading: is_creating }] = useCreateBusinessMutation()
+    const [update, { isLoading: is_updating }] = useUpdateBusinessMutation()
+    const [createService, { isLoading: is_creating_services }] = useCreateServiceMutation()
 
     const {
         data: business_response,
@@ -245,6 +255,7 @@ const useCreateBusinessController = () => {
         logo: null,
         image: null,
         hours: createDefaultHours(),
+        services: [],
     }), [user])
 
     const initial = useMemo(() => {
@@ -287,6 +298,7 @@ const useCreateBusinessController = () => {
             logo: logo_url ? { uri: logo_url } : null,
             image: image_url ? { uri: image_url } : null,
             hours: mapHoursFromBusiness(business.hours),
+            services: [],
         }
 
     }, [business, empty_initial])
@@ -296,7 +308,6 @@ const useCreateBusinessController = () => {
         enableReinitialize: true,
         validationSchema: create_business_schema,
         onSubmit: async (values) => {
-
             const payload_values = {
                 name: values.name,
                 description: values.description,
@@ -331,24 +342,54 @@ const useCreateBusinessController = () => {
             }
 
             const payload = convertToFormData(payload_values)
+            const draft_services = Array.isArray(values.services) ? values.services : []
 
-            if (is_edit) update({ id: business_id, body: payload })
-            else create(payload)
+            try {
+                const response = is_edit
+                    ? await update({ id: business_id, body: payload }).unwrap()
+                    : await create(payload).unwrap()
 
+                const saved_business_id = response?.data?._id || business_id
+                let services_failed = 0
+
+                if (saved_business_id && draft_services.length) {
+                    for (const service of draft_services) {
+                        try {
+                            await createService({
+                                business: saved_business_id,
+                                name: service.name,
+                                description: service.description,
+                                price: Number(service.price),
+                            }).unwrap()
+                        } catch {
+                            services_failed += 1
+                        }
+                    }
+                }
+
+                const services_note = !draft_services.length
+                    ? ""
+                    : services_failed === 0
+                        ? " Services were saved too."
+                        : services_failed === draft_services.length
+                            ? " Business saved, but services could not be added. You can add them later."
+                            : ` Business saved. ${draft_services.length - services_failed} service(s) added; some could not be saved.`
+
+                showInfoModal({
+                    title: "Thank You!",
+                    message: (is_edit
+                        ? "Your business has been updated successfully."
+                        : "Your business has been submitted successfully.") + services_note,
+                    onConfirm: goBack,
+                })
+            } catch (error) {
+                showInfoModal({
+                    title: "Unable to Save",
+                    message: error?.data?.message || "Please try again.",
+                })
+            }
         },
     })
-
-    useEffect(() => {
-        if (!is_created && !is_updated) return
-
-        showInfoModal({
-            title: "Thank You!",
-            message: is_edit
-                ? "Your business has been updated successfully"
-                : "Your business has been submitted successfully",
-            onConfirm: goBack,
-        })
-    }, [is_created, is_edit, is_updated])
 
     useEffect(() => {
         if (!picked_address) return
@@ -422,6 +463,19 @@ const useCreateBusinessController = () => {
         formik.setFieldValue(`hours[${index}].${key}`, value)
     }, [formik])
 
+    const onAddService = useCallback((service) => {
+        const current = Array.isArray(formik.values.services) ? formik.values.services : []
+        formik.setFieldValue("services", [...current, service])
+    }, [formik])
+
+    const onRemoveService = useCallback((index) => {
+        const current = Array.isArray(formik.values.services) ? formik.values.services : []
+        formik.setFieldValue(
+            "services",
+            current.filter((_, item_index) => item_index !== index),
+        )
+    }, [formik])
+
     const validateCurrentStep = useCallback(async () => {
         try {
             await step_schemas[current_step].validate(formik.values, { abortEarly: false })
@@ -450,7 +504,7 @@ const useCreateBusinessController = () => {
         values: {
             formik,
             is_edit,
-            is_loading: is_creating || is_updating,
+            is_loading: is_creating || is_updating || is_creating_services,
             business_loading: is_edit && business_loading,
             image_modal,
             categories,
@@ -467,6 +521,8 @@ const useCreateBusinessController = () => {
             openCamera,
             openGallery,
             onUpdateHour,
+            onAddService,
+            onRemoveService,
             onNext,
             onBack,
         },

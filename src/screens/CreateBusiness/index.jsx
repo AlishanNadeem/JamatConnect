@@ -10,13 +10,14 @@ import StepIndicator from "../../components/StepIndicator"
 import colors from "../../helpers/colors"
 import { heightPixel } from "../../helpers/metrics"
 import PrimaryLayout from "../../layouts/PrimaryLayout"
+import StepFive from "./StepFive"
 import StepFour from "./StepFour"
 import StepOne from "./StepOne"
 import StepThree from "./StepThree"
 import StepTwo from "./StepTwo"
 import useCreateBusinessController, { FORM_STEPS } from "./useCreateBusinessController"
 
-const STEP_COMPONENTS = [StepOne, StepTwo, StepThree, StepFour]
+const STEP_COMPONENTS = [StepOne, StepTwo, StepThree, StepFour, StepFive]
 
 const CreateBusiness = () => {
 
@@ -59,6 +60,8 @@ const CreateBusiness = () => {
                                 categories_loading={values.categories_loading}
                                 onOpenImagePicker={functions.onOpenImagePicker}
                                 onUpdateHour={functions.onUpdateHour}
+                                onAddService={functions.onAddService}
+                                onRemoveService={functions.onRemoveService}
                             />
                         </View>
                     </KeyboardAvoidingWrapper>
