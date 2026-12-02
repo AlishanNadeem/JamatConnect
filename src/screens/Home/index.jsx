@@ -308,12 +308,11 @@ const LocationChip = ({ label, status, loading, onPress }) => {
             <Text size={12} weight="semibold" color={colors.primary} lines={1} style={styles.location_text}>
                 {title}
             </Text>
-            <View style={styles.location_trailing}>
-                {is_ready ? <View style={styles.location_dot} /> : null}
-                {needs_action ? (
+            {needs_action ? (
+                <View style={styles.location_trailing}>
                     <Icon name="chevron-right" size={12} color={colors.primary} />
-                ) : null}
-            </View>
+                </View>
+            ) : null}
         </Row>
     )
 }
@@ -395,12 +394,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         flexShrink: 0,
-    },
-    location_dot: {
-        width: widthPixel(6),
-        height: widthPixel(6),
-        borderRadius: widthPixel(3),
-        backgroundColor: colors.light_primary,
     },
     tiles: {
         gap: heightPixel(10),

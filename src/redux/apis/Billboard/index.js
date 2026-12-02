@@ -16,6 +16,13 @@ export const billboardApi = baseApi.injectEndpoints({
             }),
             providesTags: ["BillboardActive"],
         }),
+        getBillboardPricing: builder.query({
+            query: () => ({
+                url: "/billboard/pricing",
+                method: "GET",
+            }),
+            providesTags: ["BillboardPricing"],
+        }),
         getMyBillboard: builder.query({
             query: (params) => ({
                 url: "/billboard/my",
@@ -23,6 +30,21 @@ export const billboardApi = baseApi.injectEndpoints({
                 params,
             }),
             providesTags: ["MyBillboard"],
+        }),
+        createBillboardPurchaseIntent: builder.mutation({
+            query: (body) => ({
+                url: "/billboard/purchase-intent",
+                method: "POST",
+                body,
+            }),
+        }),
+        confirmBillboardPurchase: builder.mutation({
+            query: (body) => ({
+                url: "/billboard/confirm",
+                method: "POST",
+                body,
+            }),
+            invalidatesTags: ["BillboardActive", "MyBillboard"],
         }),
         claimBillboard: builder.mutation({
             query: (body) => ({
@@ -38,6 +60,9 @@ export const billboardApi = baseApi.injectEndpoints({
 export const {
     useGetActiveBillboardQuery,
     useGetActiveBillboardsQuery,
+    useGetBillboardPricingQuery,
     useGetMyBillboardQuery,
+    useCreateBillboardPurchaseIntentMutation,
+    useConfirmBillboardPurchaseMutation,
     useClaimBillboardMutation,
 } = billboardApi

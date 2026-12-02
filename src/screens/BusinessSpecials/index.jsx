@@ -35,7 +35,7 @@ const BusinessSpecials = () => {
                     </Text>
                     <Text size={12} color={colors.dark_gray}>
                         {values.billboard_status_label
-                            || "Claim a Home Sponsored slot with a live special. If 5 are taken, you join the waitlist."}
+                            || `Promote a live special on Home and Specials for ${values.price_label} / month. Up to 5 slots; extras join the waitlist.`}
                     </Text>
                     {!values.billboard ? (
                         <Button
@@ -44,7 +44,7 @@ const BusinessSpecials = () => {
                             disabled={!values.can_claim}
                             onPress={functions.onClaimBillboard}
                         >
-                            Get Sponsored
+                            {`Get Sponsored · ${values.price_label}/mo`}
                         </Button>
                     ) : null}
                 </View>
