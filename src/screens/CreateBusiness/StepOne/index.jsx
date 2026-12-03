@@ -52,7 +52,10 @@ const StepOne = ({
                     subtitle="PNG, JPG, or JPEG"
                     onPress={() => onOpenImagePicker("image")}
                     image={formik.values.image}
-                    onRemove={() => formik.setFieldValue("image", null)}
+                    onRemove={() => {
+                        formik.setFieldValue("image", null, false)
+                        formik.setFieldTouched("image", true, false)
+                    }}
                     error={formik.touched.image && formik.errors.image}
                 />
                 <Input
@@ -84,11 +87,17 @@ const StepOne = ({
                     loading={categories_loading}
                     onChange={(option) => {
                         formik.setFieldValue("category", {
-                            id: option.value,
+                            id: String(option.value),
                             name: option.label,
-                        })
+                        }, false)
+                        formik.setFieldTouched("category", true, false)
+                        if (formik.errors.category) {
+                            const next_errors = { ...formik.errors }
+                            delete next_errors.category
+                            formik.setErrors(next_errors)
+                        }
                     }}
-                    onBlur={() => formik.setFieldTouched("category", true)}
+                    onBlur={() => formik.setFieldTouched("category", true, false)}
                     error={
                         formik.touched.category &&
                         (formik.errors.category?.id ||

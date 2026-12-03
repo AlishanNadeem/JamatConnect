@@ -14,11 +14,11 @@ export const getStateOptions = (country_code) => {
 }
 
 export const getCityOptions = (country_code, state_code) => {
-    if (!country_code) return []
+    // Require both codes. Loading every city in a country (e.g. ~20k for US)
+    // allocates tens of MB synchronously and can OOM the app on step mount.
+    if (!country_code || !state_code) return []
 
-    const cities = state_code
-        ? City.getCitiesOfState(country_code, state_code)
-        : City.getCitiesOfCountry(country_code)
+    const cities = City.getCitiesOfState(country_code, state_code)
 
     return (cities ?? []).map((city) => ({
         label: city.name,

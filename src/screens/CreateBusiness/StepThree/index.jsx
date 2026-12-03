@@ -16,6 +16,18 @@ import { heightPixel, widthPixel } from "../../../helpers/metrics"
 import { ROUTES } from "../../../helpers/routes"
 import { hasValidCoordinates } from "../../../services/places"
 
+const EMPTY_ADDRESS = {
+    formatted: "",
+    country: "",
+    country_code: "",
+    state: "",
+    state_code: "",
+    city: "",
+    latitude: 0,
+    longitude: 0,
+    place_id: null,
+}
+
 const clearAddressFieldErrors = (formik, fields = []) => {
     const address_errors = formik.errors.address
     if (!address_errors || typeof address_errors !== "object") return
@@ -35,12 +47,13 @@ const clearAddressFieldErrors = (formik, fields = []) => {
 
 const StepThree = ({ formik }) => {
     const navigation = useNavigation()
-    const country_code = formik.values.address.country_code
-    const state_code = formik.values.address.state_code
-    const city = formik.values.address.city
+    const address = formik.values.address ?? EMPTY_ADDRESS
+    const country_code = address.country_code
+    const state_code = address.state_code
+    const city = address.city
     const has_coords = hasValidCoordinates(
-        formik.values.address.latitude,
-        formik.values.address.longitude,
+        address.latitude,
+        address.longitude,
     )
 
     const country_options = useMemo(() => getCountryOptions(), [])
@@ -48,16 +61,16 @@ const StepThree = ({ formik }) => {
         const options = getStateOptions(country_code)
         if (
             state_code
-            && formik.values.address.state
+            && address.state
             && !options.some((option) => option.value === state_code)
         ) {
             return [
-                { label: formik.values.address.state, value: state_code },
+                { label: address.state, value: state_code },
                 ...options,
             ]
         }
         return options
-    }, [country_code, formik.values.address.state, state_code])
+    }, [address.state, country_code, state_code])
 
     const city_options = useMemo(() => {
         const options = getCityOptions(country_code, state_code)
@@ -74,7 +87,8 @@ const StepThree = ({ formik }) => {
         formik.setFieldValue(
             "address",
             {
-                ...formik.values.address,
+                ...EMPTY_ADDRESS,
+                ...address,
                 ...patch,
             },
             false,
@@ -190,18 +204,25 @@ const StepThree = ({ formik }) => {
 
     const openMapPicker = ({ use_my_location = false } = {}) => {
         navigation.navigate(ROUTES.PICK_LOCATION, {
-            latitude: has_coords ? formik.values.address.latitude : undefined,
-            longitude: has_coords ? formik.values.address.longitude : undefined,
+            latitude: has_coords ? address.latitude : undefined,
+            longitude: has_coords ? address.longitude : undefined,
             use_my_location,
         })
     }
 
+    const address_touched = typeof formik.touched.address === "object"
+        ? formik.touched.address
+        : null
+    const address_errors = typeof formik.errors.address === "object"
+        ? formik.errors.address
+        : null
+
     const address_error =
-        (formik.touched.address?.formatted && formik.errors.address?.formatted)
+        (address_touched?.formatted && address_errors?.formatted)
         || (
             !has_coords
-            && formik.touched.address?.latitude
-            && formik.errors.address?.latitude
+            && address_touched?.latitude
+            && address_errors?.latitude
         )
 
     return (
@@ -210,7 +231,7 @@ const StepThree = ({ formik }) => {
                 required
                 label="Street Address"
                 placeholder="Search street address"
-                value={formik.values.address.formatted}
+                value={address.formatted}
                 onChangeText={onFormattedChange}
                 onPlaceSelected={onPlaceSelected}
                 onBlur={formik.handleBlur("address.formatted")}
@@ -249,10 +270,7 @@ const StepThree = ({ formik }) => {
                 options={country_options}
                 value={country_code}
                 onChange={onCountryChange}
-                error={
-                    formik.touched.address?.country &&
-                    formik.errors.address?.country
-                }
+                error={address_touched?.country && address_errors?.country}
             />
             <Dropdown
                 required
@@ -263,10 +281,7 @@ const StepThree = ({ formik }) => {
                 value={state_code}
                 disabled={!has_country}
                 onChange={onStateChange}
-                error={
-                    formik.touched.address?.state &&
-                    formik.errors.address?.state
-                }
+                error={address_touched?.state && address_errors?.state}
             />
             <Dropdown
                 required
@@ -274,13 +289,10 @@ const StepThree = ({ formik }) => {
                 placeholder="Select city"
                 title="Select City"
                 options={city_options}
-                value={formik.values.address.city}
+                value={address.city}
                 disabled={!has_state}
                 onChange={onCityChange}
-                error={
-                    formik.touched.address?.city &&
-                    formik.errors.address?.city
-                }
+                error={address_touched?.city && address_errors?.city}
             />
         </View>
     )

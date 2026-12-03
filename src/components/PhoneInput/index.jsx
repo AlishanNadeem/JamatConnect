@@ -58,22 +58,30 @@ const PhoneInput = ({
     }, [default_country?.code, default_country?.calling_code])
 
     useEffect(() => {
-        if (value) {
-            const formatter = new AsYouType(country.code)
-            const formatted = formatter.input(value)
-            setDisplayValue(formatted)
-        } else {
+        if (!value) {
             setDisplayValue("")
+            return
+        }
+
+        try {
+            const formatter = new AsYouType(country.code)
+            setDisplayValue(formatter.input(value))
+        } catch {
+            setDisplayValue(String(value))
         }
     }, [value, country])
 
     const handleChangeText = useCallback((text) => {
 
         const digits = text.replace(/\D/g, "")
-        const formatter = new AsYouType(country.code)
-        const formatted = formatter.input(digits)
 
-        setDisplayValue(formatted)
+        try {
+            const formatter = new AsYouType(country.code)
+            setDisplayValue(formatter.input(digits))
+        } catch {
+            setDisplayValue(digits)
+        }
+
         onChangeText(digits)
 
     }, [country, onChangeText])

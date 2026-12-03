@@ -48,14 +48,21 @@ export const FORM_STEPS = [
     },
 ]
 
-const file_schema = Yup.mixed()
-    .required("Image is required")
-    .test("file", "Please upload an image", (value) => Boolean(value?.uri || (typeof value === "string" && value)))
+const hasFileValue = (value) =>
+    Boolean(value?.uri || (typeof value === "string" && value))
+
+const logo_schema = Yup.mixed()
+    .required("Logo is required")
+    .test("file", "Please upload a logo", hasFileValue)
+
+const image_schema = Yup.mixed()
+    .required("Cover image is required")
+    .test("file", "Please upload a cover image", hasFileValue)
 
 const step_schemas = [
     Yup.object({
-        logo: file_schema,
-        image: file_schema,
+        logo: logo_schema,
+        image: image_schema,
         name: Yup.string()
             .min(2, "Name must be at least 2 characters")
             .max(100, "Name must not exceed 100 characters")
@@ -124,6 +131,18 @@ const createDefaultHours = () => BUSINESS_DAYS.map((day) => ({
     closed: false,
 }))
 
+const EMPTY_ADDRESS = {
+    formatted: "",
+    country: "",
+    country_code: "",
+    state: "",
+    state_code: "",
+    city: "",
+    latitude: 0,
+    longitude: 0,
+    place_id: null,
+}
+
 const parseTime = (value) => {
     if (value instanceof Date && !Number.isNaN(value.getTime())) return value
 
@@ -185,8 +204,13 @@ const applyValidationErrors = (formik, error) => {
         touched = setIn(touched, path, true)
         // Nested object fields (e.g. category.id) also need the parent marked
         // so screens that check formik.touched.category still show errors.
+        // Do not overwrite an existing nested touched object with a boolean —
+        // that breaks address.* error display on later steps.
         if (path?.includes(".")) {
-            touched = setIn(touched, path.split(".")[0], true)
+            const parent = path.split(".")[0]
+            if (typeof touched[parent] !== "object" || touched[parent] === null) {
+                touched = setIn(touched, parent, true)
+            }
         }
     })
 
@@ -194,6 +218,13 @@ const applyValidationErrors = (formik, error) => {
     // Do not re-validate: Formik has no validationSchema, so shouldValidate=true
     // would clear the Yup errors we just applied.
     formik.setTouched(touched, false)
+}
+
+const clearFieldError = (formik, field) => {
+    if (!formik.errors?.[field]) return
+    const next_errors = { ...formik.errors }
+    delete next_errors[field]
+    formik.setErrors(next_errors)
 }
 
 const ADDRESS_PICK_ERROR_FIELDS = [
@@ -204,6 +235,65 @@ const ADDRESS_PICK_ERROR_FIELDS = [
     "latitude",
     "longitude",
 ]
+
+const buildCreateInitialValues = (user) => ({
+    name: "",
+    description: "",
+    category: null,
+    email: user?.email || "",
+    country_code: user?.country_code || "US",
+    dialing_code: user?.dialing_code || "+1",
+    phone: user?.phone || "",
+    website: "",
+    address: { ...EMPTY_ADDRESS },
+    logo: null,
+    image: null,
+    hours: createDefaultHours(),
+    services: [],
+})
+
+const buildEditInitialValues = (business) => {
+    const country_name = business.address?.country || ""
+    const state_name = business.address?.state || ""
+    const country_code = getCountryCodeByName(country_name)
+    // Keep a usable code even when the stored state name doesn't match CSC,
+    // so Address step can show the existing value without loading all cities.
+    const state_code = getStateCodeByName(country_code, state_name) || state_name
+
+    const logo_url = business.logo_url || business.logo
+    const image_url = business.image_url || business.image
+
+    return {
+        name: business.name || "",
+        description: business.description || "",
+        category: business.category?._id
+            ? {
+                id: String(business.category._id),
+                name: business.category.name || "",
+            }
+            : null,
+        email: business.email || "",
+        country_code: business.country_code || "US",
+        dialing_code: business.dialing_code || "+1",
+        phone: business.phone || "",
+        website: business.website || "",
+        address: {
+            formatted: business.address?.formatted || "",
+            country: country_name,
+            country_code,
+            state: state_name,
+            state_code,
+            city: business.address?.city || "",
+            latitude: business.address?.latitude ?? 0,
+            longitude: business.address?.longitude ?? 0,
+            place_id: null,
+        },
+        logo: logo_url ? { uri: logo_url } : null,
+        image: image_url ? { uri: image_url } : null,
+        hours: mapHoursFromBusiness(business.hours),
+        services: [],
+    }
+}
 
 const useCreateBusinessController = () => {
 
@@ -219,6 +309,7 @@ const useCreateBusinessController = () => {
     const { value: image_modal, open: openImageModal, close: closeImageModal } = useToggle()
 
     const image_field_ref = useRef(null)
+    const hydrated_business_id_ref = useRef(null)
     const [current_step, setCurrentStep] = useState(0)
 
     const [create, { isLoading: is_creating }] = useCreateBusinessMutation()
@@ -239,76 +330,127 @@ const useCreateBusinessController = () => {
 
     const categories = categories_response?.data ?? []
 
-    const empty_initial = useMemo(() => ({
-        name: "",
-        description: "",
-        category: null,
-        email: user?.email || "",
-        country_code: user?.country_code || "US",
-        dialing_code: user?.dialing_code || "+1",
-        phone: user?.phone || "",
-        website: "",
-        address: {
-            formatted: "",
-            country: "",
-            country_code: "",
-            state: "",
-            state_code: "",
-            city: "",
-            latitude: 0,
-            longitude: 0,
-            place_id: null,
-        },
-        logo: null,
-        image: null,
-        hours: createDefaultHours(),
-        services: [],
-    }), [user])
+    // Seed once from the signed-in user. Do NOT tie this to the whole `user`
+    // object identity — Redux replacements were reinitializing Formik and
+    // wiping logo/image/name mid-flow.
+    const create_initial = useMemo(
+        () => buildCreateInitialValues(user),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [
+            user?.email,
+            user?.country_code,
+            user?.dialing_code,
+            user?.phone,
+        ],
+    )
 
-    const initial = useMemo(() => {
+    const formik = useFormik({
+        initialValues: create_initial,
+        // Never auto-reinitialize. Create keeps user edits; edit is hydrated once below.
+        enableReinitialize: false,
+        onSubmit: () => {},
+    })
 
-        if (!business) return empty_initial
+    const values_ref = useRef(formik.values)
+    values_ref.current = formik.values
+    const formik_ref = useRef(formik)
+    formik_ref.current = formik
 
-        const country_name = business.address?.country || ""
-        const state_name = business.address?.state || ""
-        const country_code = getCountryCodeByName(country_name)
-        const state_code = getStateCodeByName(country_code, state_name)
+    // Hydrate edit form once when business payload arrives.
+    useEffect(() => {
+        if (!is_edit || !business?._id) return
+        if (hydrated_business_id_ref.current === String(business._id)) return
 
-        const logo_url = business.logo_url || business.logo
-        const image_url = business.image_url || business.image
+        hydrated_business_id_ref.current = String(business._id)
+        formik_ref.current.setValues(buildEditInitialValues(business), false)
+        formik_ref.current.setErrors({})
+        formik_ref.current.setTouched({}, false)
+    }, [business, is_edit])
 
-        return {
-            name: business.name || "",
-            description: business.description || "",
-            category: business.category?._id
-                ? {
-                    id: String(business.category._id),
-                    name: business.category.name || "",
-                }
-                : null,
-            email: business.email || "",
-            country_code: business.country_code || "US",
-            dialing_code: business.dialing_code || "+1",
-            phone: business.phone || "",
-            website: business.website || "",
-            address: {
-                formatted: business.address?.formatted || "",
-                country: country_name,
-                country_code,
-                state: state_name,
-                state_code,
-                city: business.address?.city || "",
-                latitude: business.address?.latitude ?? 0,
-                longitude: business.address?.longitude ?? 0,
-                place_id: null,
-            },
-            logo: logo_url ? { uri: logo_url } : null,
-            image: image_url ? { uri: image_url } : null,
-            hours: mapHoursFromBusiness(business.hours),
-            services: [],
+    // If create_initial contact defaults arrive after first paint (user loaded late),
+    // fill only still-empty contact fields — never clobber user edits or media.
+    useEffect(() => {
+        if (is_edit) return
+
+        const current = values_ref.current
+        const patch = {}
+
+        if (!current.email && create_initial.email) patch.email = create_initial.email
+        if (!current.phone && create_initial.phone) patch.phone = create_initial.phone
+        if (
+            (current.country_code === "US" || !current.country_code)
+            && create_initial.country_code
+            && create_initial.country_code !== current.country_code
+        ) {
+            patch.country_code = create_initial.country_code
+        }
+        if (
+            (current.dialing_code === "+1" || !current.dialing_code)
+            && create_initial.dialing_code
+            && create_initial.dialing_code !== current.dialing_code
+        ) {
+            patch.dialing_code = create_initial.dialing_code
         }
 
-    }, [business, empty_initial])
+        if (Object.keys(patch).length) {
+            formik_ref.current.setValues({ ...current, ...patch }, false)
+        }
+    }, [create_initial, is_edit])
+
+    useEffect(() => {
+        if (!picked_address) return
+
+        const current = values_ref.current.address || {}
+        const next_address = {
+            ...EMPTY_ADDRESS,
+            ...current,
+            formatted: picked_address.formatted || current.formatted || "",
+            country: picked_address.country || current.country || "",
+            country_code: picked_address.country_code || current.country_code || "",
+            state: picked_address.state || current.state || "",
+            state_code: picked_address.state_code || current.state_code || "",
+            city: picked_address.city || current.city || "",
+            latitude: picked_address.latitude ?? current.latitude ?? 0,
+            longitude: picked_address.longitude ?? current.longitude ?? 0,
+            place_id: picked_address.place_id ?? current.place_id ?? null,
+        }
+
+        navigation.setParams({ picked_address: undefined })
+        setCurrentStep(2)
+
+        const active = formik_ref.current
+        active.setFieldValue("address", next_address, false)
+
+        const address_errors = active.errors.address
+        if (address_errors && typeof address_errors === "object") {
+            const next_address_errors = { ...address_errors }
+            ADDRESS_PICK_ERROR_FIELDS.forEach((field) => {
+                delete next_address_errors[field]
+            })
+            active.setErrors({
+                ...active.errors,
+                address: Object.keys(next_address_errors).length
+                    ? next_address_errors
+                    : undefined,
+            })
+        }
+
+        active.setTouched(
+            {
+                ...active.touched,
+                address: {
+                    ...(typeof active.touched.address === "object" ? active.touched.address : {}),
+                    formatted: true,
+                    country: true,
+                    state: true,
+                    city: true,
+                    latitude: true,
+                    longitude: true,
+                },
+            },
+            false,
+        )
+    }, [navigation, picked_address])
 
     const submitBusiness = useCallback(async (values) => {
         const website = typeof values.website === "string" ? values.website.trim() : values.website
@@ -346,12 +488,21 @@ const useCreateBusinessController = () => {
             hours: JSON.stringify(hours),
         }
 
-        if (!is_edit || values.logo?.type) {
+        if (!is_edit || values.logo?.type || values.logo?.uri?.startsWith("file:") || values.logo?.uri?.startsWith("content:")) {
             payload_values.logo = values.logo
         }
 
-        if (!is_edit || values.image?.type) {
+        if (!is_edit || values.image?.type || values.image?.uri?.startsWith("file:") || values.image?.uri?.startsWith("content:")) {
             payload_values.image = values.image
+        }
+
+        if (!is_edit && (!hasFileValue(values.logo) || !hasFileValue(values.image))) {
+            setCurrentStep(0)
+            showInfoModal({
+                title: "Almost there",
+                message: "Business logo and cover image are required.",
+            })
+            return
         }
 
         const draft_services = Array.isArray(values.services) ? values.services : []
@@ -406,72 +557,15 @@ const useCreateBusinessController = () => {
         }
     }, [business_id, create, createService, is_edit, showInfoModal, update])
 
-    const formik = useFormik({
-        initialValues: initial,
-        enableReinitialize: true,
-        onSubmit: submitBusiness,
-    })
-
-    useEffect(() => {
-        if (!picked_address) return
-
-        const current = formik.values.address || {}
-        const next_address = {
-            ...current,
-            formatted: picked_address.formatted || current.formatted || "",
-            country: picked_address.country || current.country || "",
-            country_code: picked_address.country_code || current.country_code || "",
-            state: picked_address.state || current.state || "",
-            state_code: picked_address.state_code || current.state_code || "",
-            city: picked_address.city || current.city || "",
-            latitude: picked_address.latitude ?? current.latitude ?? 0,
-            longitude: picked_address.longitude ?? current.longitude ?? 0,
-            place_id: picked_address.place_id ?? current.place_id ?? null,
-        }
-
-        navigation.setParams({ picked_address: undefined })
-        setCurrentStep(2)
-
-        formik.setFieldValue("address", next_address, false)
-
-        const address_errors = formik.errors.address
-        if (address_errors && typeof address_errors === "object") {
-            const next_address_errors = { ...address_errors }
-            ADDRESS_PICK_ERROR_FIELDS.forEach((field) => {
-                delete next_address_errors[field]
-            })
-            formik.setErrors({
-                ...formik.errors,
-                address: Object.keys(next_address_errors).length
-                    ? next_address_errors
-                    : undefined,
-            })
-        }
-
-        formik.setTouched(
-            {
-                ...formik.touched,
-                address: {
-                    ...(formik.touched.address || {}),
-                    formatted: true,
-                    country: true,
-                    state: true,
-                    city: true,
-                    latitude: true,
-                    longitude: true,
-                },
-            },
-            false,
-        )
-        // Apply a one-shot navigation result; Formik identity changes every render.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [picked_address])
-
     const { openCamera, openGallery } = useImagePicker({
         onImageSelected: (selected) => {
-            if (image_field_ref.current) {
-                formik.setFieldValue(image_field_ref.current, selected)
-            }
+            const field = image_field_ref.current
+            if (!field || !selected) return
+
+            const active = formik_ref.current
+            active.setFieldValue(field, selected, false)
+            active.setFieldTouched(field, true, false)
+            clearFieldError(active, field)
         },
     })
 
@@ -481,38 +575,45 @@ const useCreateBusinessController = () => {
     }, [openImageModal])
 
     const onUpdateHour = useCallback((index, key, value) => {
-        formik.setFieldValue(`hours[${index}].${key}`, value)
-    }, [formik])
+        formik_ref.current.setFieldValue(`hours[${index}].${key}`, value, false)
+    }, [])
 
     const onAddService = useCallback((service) => {
-        const current = Array.isArray(formik.values.services) ? formik.values.services : []
-        formik.setFieldValue("services", [...current, service])
-    }, [formik])
+        const current = Array.isArray(values_ref.current.services)
+            ? values_ref.current.services
+            : []
+        formik_ref.current.setFieldValue("services", [...current, service], false)
+    }, [])
 
     const onRemoveService = useCallback((index) => {
-        const current = Array.isArray(formik.values.services) ? formik.values.services : []
-        formik.setFieldValue(
+        const current = Array.isArray(values_ref.current.services)
+            ? values_ref.current.services
+            : []
+        formik_ref.current.setFieldValue(
             "services",
             current.filter((_, item_index) => item_index !== index),
+            false,
         )
-    }, [formik])
+    }, [])
 
     const validateCurrentStep = useCallback(async () => {
         try {
-            await step_schemas[current_step].validate(formik.values, { abortEarly: false })
+            await step_schemas[current_step].validate(values_ref.current, { abortEarly: false })
             return true
         } catch (error) {
-            applyValidationErrors(formik, error)
+            applyValidationErrors(formik_ref.current, error)
             return false
         }
-    }, [current_step, formik])
+    }, [current_step])
 
     const validateAllSteps = useCallback(async () => {
+        const values = values_ref.current
+
         for (let step_index = 0; step_index < step_schemas.length; step_index += 1) {
             try {
-                await step_schemas[step_index].validate(formik.values, { abortEarly: false })
+                await step_schemas[step_index].validate(values, { abortEarly: false })
             } catch (error) {
-                applyValidationErrors(formik, error)
+                applyValidationErrors(formik_ref.current, error)
                 setCurrentStep(step_index)
                 const first_error = error?.inner?.[0]?.message || error?.message
                 showInfoModal({
@@ -526,14 +627,21 @@ const useCreateBusinessController = () => {
         }
 
         return true
-    }, [formik, showInfoModal])
+    }, [showInfoModal])
 
     const onNext = useCallback(async () => {
-        const is_valid = await validateCurrentStep()
-        if (!is_valid) return
+        try {
+            const is_valid = await validateCurrentStep()
+            if (!is_valid) return
 
-        setCurrentStep((step) => Math.min(step + 1, FORM_STEPS.length - 1))
-    }, [validateCurrentStep])
+            setCurrentStep((step) => Math.min(step + 1, FORM_STEPS.length - 1))
+        } catch (error) {
+            showInfoModal({
+                title: "Unable to Continue",
+                message: error?.message || "Please check this step and try again.",
+            })
+        }
+    }, [showInfoModal, validateCurrentStep])
 
     const onBack = useCallback(() => {
         setCurrentStep((step) => Math.max(step - 1, 0))
@@ -543,9 +651,8 @@ const useCreateBusinessController = () => {
         const is_valid = await validateAllSteps()
         if (!is_valid) return
 
-        // Read latest values at press time (avoids submitting a stale Formik snapshot).
-        await submitBusiness(formik.values)
-    }, [formik, submitBusiness, validateAllSteps])
+        await submitBusiness(values_ref.current)
+    }, [submitBusiness, validateAllSteps])
 
     const is_first_step = current_step === 0
     const is_last_step = current_step === FORM_STEPS.length - 1
