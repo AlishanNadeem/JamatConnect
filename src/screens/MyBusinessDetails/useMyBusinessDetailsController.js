@@ -170,6 +170,14 @@ const useMyBusinessDetailsController = () => {
             onPress: "onManageSpecials",
         },
         {
+            key: "billboard",
+            icon: "star",
+            title: "Billboard",
+            background: colors.lightest_primary,
+            color: colors.primary,
+            onPress: "onManageBillboard",
+        },
+        {
             key: "verify",
             icon: "qr-code",
             title: "Verify code",
@@ -214,6 +222,11 @@ const useMyBusinessDetailsController = () => {
         navigate(ROUTES.BUSINESS_SPECIALS, { _id: id })
     }, [id])
 
+    const onManageBillboard = useCallback(() => {
+        if (!id) return
+        navigate(ROUTES.BUSINESS_BILLBOARD, { _id: id })
+    }, [id])
+
     const onVerifyCode = useCallback(() => {
         if (!id) return
         navigate(ROUTES.VERIFY_REDEMPTION, { business_id: id })
@@ -256,6 +269,7 @@ const useMyBusinessDetailsController = () => {
     const action_handlers = {
         onEditListing,
         onManageSpecials,
+        onManageBillboard,
         onVerifyCode,
         onManageServices,
         onManageJobs,

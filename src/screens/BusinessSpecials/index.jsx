@@ -19,26 +19,6 @@ const BusinessSpecials = () => {
                     Post Special
                 </Button>
 
-                <View style={styles.sponsored_box}>
-                    <Text size={13} weight="bold">
-                        Sponsored (Home)
-                    </Text>
-                    <Text size={12} color={colors.dark_gray}>
-                        {values.billboard_status_label
-                            || `Promote a live special on Home and Specials for ${values.price_label} / month. Up to 5 slots; extras join the waitlist.`}
-                    </Text>
-                    {!values.billboard ? (
-                        <Button
-                            size="sm"
-                            loading={values.is_claiming}
-                            disabled={!values.can_claim}
-                            onPress={functions.onClaimBillboard}
-                        >
-                            {`Get Sponsored · ${values.price_label}/mo`}
-                        </Button>
-                    ) : null}
-                </View>
-
                 <FlatList
                     data={values.data}
                     refreshing={values.refreshing}
@@ -88,14 +68,6 @@ const styles = StyleSheet.create({
     },
     flex: {
         flex: 1,
-    },
-    sponsored_box: {
-        backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: colors.light_gray,
-        borderRadius: widthPixel(14),
-        padding: widthPixel(12),
-        gap: heightPixel(8),
     },
     list: {
         flex: 1,

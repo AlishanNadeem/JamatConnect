@@ -23,7 +23,6 @@ const CoverPage = ({ month_label, ads_count, width }) => (
                 end={{ x: 0.85, y: 1 }}
                 style={StyleSheet.absoluteFill}
             />
-            <View style={styles.cover_glow} />
             <View style={styles.cover_body}>
                 <View style={styles.cover_logo_wrap}>
                     <Image
@@ -32,11 +31,6 @@ const CoverPage = ({ month_label, ads_count, width }) => (
                         resize="contain"
                     />
                 </View>
-                <Image
-                    source={images.logo_horizontal_white}
-                    style={styles.cover_wordmark}
-                    resize="contain"
-                />
                 <Text size={11} weight="semibold" color="rgba(255,255,255,0.8)" style={styles.cover_kicker}>
                     MONTHLY BULLETIN
                 </Text>
@@ -272,15 +266,6 @@ const styles = StyleSheet.create({
         backgroundColor: colors.primary,
         borderWidth: 0,
     },
-    cover_glow: {
-        position: "absolute",
-        top: heightPixel(-40),
-        right: widthPixel(-40),
-        width: widthPixel(200),
-        height: widthPixel(200),
-        borderRadius: widthPixel(100),
-        backgroundColor: "rgba(192, 40, 45, 0.35)",
-    },
     cover_body: {
         flex: 1,
         zIndex: 1,
@@ -302,10 +287,6 @@ const styles = StyleSheet.create({
     cover_logo: {
         width: "100%",
         height: "100%",
-    },
-    cover_wordmark: {
-        width: widthPixel(190),
-        height: heightPixel(28),
     },
     cover_kicker: {
         letterSpacing: 4.2,
