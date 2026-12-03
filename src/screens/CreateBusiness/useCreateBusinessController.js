@@ -59,6 +59,22 @@ const image_schema = Yup.mixed()
     .required("Cover image is required")
     .test("file", "Please upload a cover image", hasFileValue)
 
+const STEP_FIELDS = [
+    ["logo", "image", "name", "description", "category"],
+    ["email", "country_code", "dialing_code", "phone", "website"],
+    ["address"],
+    ["hours"],
+    ["services"],
+]
+
+const pickStepValues = (values, step_index) => {
+    const picked = {}
+    for (const key of STEP_FIELDS[step_index]) {
+        picked[key] = values?.[key]
+    }
+    return picked
+}
+
 const step_schemas = [
     Yup.object({
         logo: logo_schema,
@@ -95,7 +111,12 @@ const step_schemas = [
                 if (/^https?:\/\//i.test(trimmed)) return trimmed
                 return `https://${trimmed}`
             })
-            .url("Invalid website URL")
+            // Keep this linear. Yup's built-in URL regex can overflow the Hermes
+            // stack and kill the app when Continue validates this step.
+            .test("url", "Invalid website URL", (value) => {
+                if (!value) return true
+                return /^https?:\/\/\S+$/i.test(value)
+            })
             .nullable(),
     }),
     Yup.object({
@@ -227,6 +248,10 @@ const clearFieldError = (formik, field) => {
     formik.setErrors(next_errors)
 }
 
+// Survives a screen remount (navigation/param updates) so the wizard can
+// restore answers instead of dropping the user on a blank first step.
+let create_business_draft = null
+
 const ADDRESS_PICK_ERROR_FIELDS = [
     "formatted",
     "country",
@@ -310,7 +335,8 @@ const useCreateBusinessController = () => {
 
     const image_field_ref = useRef(null)
     const hydrated_business_id_ref = useRef(null)
-    const [current_step, setCurrentStep] = useState(0)
+    const saved_draft = !is_edit ? create_business_draft : null
+    const [current_step, setCurrentStep] = useState(() => saved_draft?.step ?? 0)
 
     const [create, { isLoading: is_creating }] = useCreateBusinessMutation()
     const [update, { isLoading: is_updating }] = useUpdateBusinessMutation()
@@ -345,7 +371,7 @@ const useCreateBusinessController = () => {
     )
 
     const formik = useFormik({
-        initialValues: create_initial,
+        initialValues: saved_draft?.values ?? create_initial,
         // Never auto-reinitialize. Create keeps user edits; edit is hydrated once below.
         enableReinitialize: false,
         onSubmit: () => {},
@@ -355,6 +381,15 @@ const useCreateBusinessController = () => {
     values_ref.current = formik.values
     const formik_ref = useRef(formik)
     formik_ref.current = formik
+    const step_ref = useRef(current_step)
+    step_ref.current = current_step
+
+    if (!is_edit && formik.values?.name) {
+        create_business_draft = {
+            values: formik.values,
+            step: current_step,
+        }
+    }
 
     // Hydrate edit form once when business payload arrives.
     useEffect(() => {
@@ -368,33 +403,38 @@ const useCreateBusinessController = () => {
     }, [business, is_edit])
 
     // If create_initial contact defaults arrive after first paint (user loaded late),
-    // fill only still-empty contact fields — never clobber user edits or media.
+    // fill only still-empty contact fields — never replace the whole form.
     useEffect(() => {
         if (is_edit) return
 
-        const current = values_ref.current
-        const patch = {}
+        formik_ref.current.setFormikState((state) => {
+            const current = state.values || {}
+            const patch = {}
 
-        if (!current.email && create_initial.email) patch.email = create_initial.email
-        if (!current.phone && create_initial.phone) patch.phone = create_initial.phone
-        if (
-            (current.country_code === "US" || !current.country_code)
-            && create_initial.country_code
-            && create_initial.country_code !== current.country_code
-        ) {
-            patch.country_code = create_initial.country_code
-        }
-        if (
-            (current.dialing_code === "+1" || !current.dialing_code)
-            && create_initial.dialing_code
-            && create_initial.dialing_code !== current.dialing_code
-        ) {
-            patch.dialing_code = create_initial.dialing_code
-        }
+            if (!current.email && create_initial.email) patch.email = create_initial.email
+            if (!current.phone && create_initial.phone) patch.phone = create_initial.phone
+            if (
+                (current.country_code === "US" || !current.country_code)
+                && create_initial.country_code
+                && create_initial.country_code !== current.country_code
+            ) {
+                patch.country_code = create_initial.country_code
+            }
+            if (
+                (current.dialing_code === "+1" || !current.dialing_code)
+                && create_initial.dialing_code
+                && create_initial.dialing_code !== current.dialing_code
+            ) {
+                patch.dialing_code = create_initial.dialing_code
+            }
 
-        if (Object.keys(patch).length) {
-            formik_ref.current.setValues({ ...current, ...patch }, false)
-        }
+            if (!Object.keys(patch).length) return state
+
+            return {
+                ...state,
+                values: { ...current, ...patch },
+            }
+        })
     }, [create_initial, is_edit])
 
     useEffect(() => {
@@ -539,6 +579,8 @@ const useCreateBusinessController = () => {
                         ? " Business saved, but services could not be added. You can add them later."
                         : ` Business saved. ${draft_services.length - services_failed} service(s) added; some could not be saved.`
 
+            if (!is_edit) create_business_draft = null
+
             showInfoModal({
                 title: "Thank You!",
                 message: (is_edit
@@ -598,7 +640,10 @@ const useCreateBusinessController = () => {
 
     const validateCurrentStep = useCallback(async () => {
         try {
-            await step_schemas[current_step].validate(values_ref.current, { abortEarly: false })
+            await step_schemas[current_step].validate(
+                pickStepValues(values_ref.current, current_step),
+                { abortEarly: false },
+            )
             return true
         } catch (error) {
             applyValidationErrors(formik_ref.current, error)
@@ -606,12 +651,13 @@ const useCreateBusinessController = () => {
         }
     }, [current_step])
 
-    const validateAllSteps = useCallback(async () => {
-        const values = values_ref.current
-
+    const validateAllSteps = useCallback(async (values) => {
         for (let step_index = 0; step_index < step_schemas.length; step_index += 1) {
             try {
-                await step_schemas[step_index].validate(values, { abortEarly: false })
+                await step_schemas[step_index].validate(
+                    pickStepValues(values, step_index),
+                    { abortEarly: false },
+                )
             } catch (error) {
                 applyValidationErrors(formik_ref.current, error)
                 setCurrentStep(step_index)
@@ -648,11 +694,29 @@ const useCreateBusinessController = () => {
     }, [])
 
     const onSubmitPress = useCallback(async () => {
-        const is_valid = await validateAllSteps()
-        if (!is_valid) return
+        const snapshot = values_ref.current
+        const step = step_ref.current
+        if (!is_edit && snapshot?.name) {
+            create_business_draft = { values: snapshot, step }
+        }
 
-        await submitBusiness(values_ref.current)
-    }, [submitBusiness, validateAllSteps])
+        const drafted = !is_edit ? create_business_draft?.values : null
+        const lost_answers = Boolean(
+            drafted?.name && !snapshot?.name,
+        )
+        const values = lost_answers ? drafted : snapshot
+
+        const is_valid = await validateAllSteps(values)
+        if (!is_valid) {
+            if (lost_answers || (snapshot?.name && !values_ref.current?.name)) {
+                formik_ref.current.setValues(values, false)
+                setCurrentStep(step)
+            }
+            return
+        }
+
+        await submitBusiness(values)
+    }, [is_edit, submitBusiness, validateAllSteps])
 
     const is_first_step = current_step === 0
     const is_last_step = current_step === FORM_STEPS.length - 1

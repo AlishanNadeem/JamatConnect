@@ -289,7 +289,7 @@ const StepThree = ({ formik }) => {
                 placeholder="Select city"
                 title="Select City"
                 options={city_options}
-                value={address.city}
+                value={city}
                 disabled={!has_state}
                 onChange={onCityChange}
                 error={address_touched?.city && address_errors?.city}

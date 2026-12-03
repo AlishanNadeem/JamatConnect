@@ -1,4 +1,18 @@
-import { City, Country, State } from "country-state-city"
+import Country from "country-state-city/lib/cjs/country"
+import State from "country-state-city/lib/cjs/state"
+
+// city.json rows are [name, countryCode, stateCode, latitude, longitude].
+// The package's getCitiesOfState() first turns every city in the world into
+// an object. Filter the raw rows instead, and only after a state is chosen.
+let city_rows = null
+const city_cache = new Map()
+
+const loadCityRows = () => {
+    if (!city_rows) {
+        city_rows = require("country-state-city/lib/cjs/assets/city.json")
+    }
+    return city_rows
+}
 
 const toOption = (item) => ({
     label: item.name,
@@ -14,16 +28,20 @@ export const getStateOptions = (country_code) => {
 }
 
 export const getCityOptions = (country_code, state_code) => {
-    // Require both codes. Loading every city in a country (e.g. ~20k for US)
-    // allocates tens of MB synchronously and can OOM the app on step mount.
     if (!country_code || !state_code) return []
 
-    const cities = City.getCitiesOfState(country_code, state_code)
+    const cache_key = `${country_code}|${state_code}`
+    const cached = city_cache.get(cache_key)
+    if (cached) return cached
 
-    return (cities ?? []).map((city) => ({
-        label: city.name,
-        value: city.name,
-    }))
+    const options = []
+    for (const row of loadCityRows()) {
+        if (row[1] !== country_code || row[2] !== state_code) continue
+        options.push({ label: row[0], value: row[0] })
+    }
+    options.sort((a, b) => a.label.localeCompare(b.label))
+    city_cache.set(cache_key, options)
+    return options
 }
 
 export const getCountryName = (country_code) =>
