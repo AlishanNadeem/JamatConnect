@@ -3,7 +3,9 @@ import { GLOBAL_HEADER_OPTIONS, NAVIGATORS, ROUTES, ROUTES_OPTIONS } from "../..
 import BusinessDetails from "../../screens/BusinessDetails"
 import BusinessJobs from "../../screens/BusinessJobs"
 import BusinessServices from "../../screens/BusinessServices"
-import Bulletin from "../../screens/Bulletin"
+// Bulletin module hidden for now
+// import Bulletin from "../../screens/Bulletin"
+import BillboardMagazine from "../../screens/BillboardMagazine"
 import BusinessBillboard from "../../screens/BusinessBillboard"
 import BusinessSpecials from "../../screens/BusinessSpecials"
 import BuyAdCredits from "../../screens/BuyAdCredits"
@@ -70,7 +72,9 @@ const AppStackNavigator = () => {
             <Stack.Screen name={ROUTES.BUSINESS_BILLBOARD} component={BusinessBillboard} options={ROUTES_OPTIONS[ROUTES.BUSINESS_BILLBOARD]} />
             <Stack.Screen name={ROUTES.BUY_AD_CREDITS} component={BuyAdCredits} options={ROUTES_OPTIONS[ROUTES.BUY_AD_CREDITS]} />
             <Stack.Screen name={ROUTES.BUSINESS_SERVICES} component={BusinessServices} options={ROUTES_OPTIONS[ROUTES.BUSINESS_SERVICES]} />
-            <Stack.Screen name={ROUTES.BULLETIN} component={Bulletin} options={ROUTES_OPTIONS[ROUTES.BULLETIN]} />
+            {/* Bulletin module hidden for now */}
+            {/* <Stack.Screen name={ROUTES.BULLETIN} component={Bulletin} options={ROUTES_OPTIONS[ROUTES.BULLETIN]} /> */}
+            <Stack.Screen name={ROUTES.BILLBOARD_MAGAZINE} component={BillboardMagazine} options={ROUTES_OPTIONS[ROUTES.BILLBOARD_MAGAZINE]} />
             <Stack.Screen name={ROUTES.SPECIAL_DETAILS} component={SpecialDetails} options={ROUTES_OPTIONS[ROUTES.SPECIAL_DETAILS]} />
             <Stack.Screen name={ROUTES.CREATE_SPECIAL} component={CreateSpecial} options={ROUTES_OPTIONS[ROUTES.CREATE_SPECIAL]} />
             <Stack.Screen name={ROUTES.CREATE_SERVICE} component={CreateService} options={ROUTES_OPTIONS[ROUTES.CREATE_SERVICE]} />

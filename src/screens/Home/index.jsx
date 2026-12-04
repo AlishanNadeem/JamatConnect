@@ -192,52 +192,33 @@ const DashboardTiles = ({ counts, loading, functions }) => {
 }
 
 const CommunityCard = ({ onPress }) => (
-    <View style={styles.community_card}>
+    <Touchable onPress={onPress} style={styles.community_tile}>
         <LinearGradient
-            colors={[colors.dark_primary, colors.primary, colors.light_primary]}
+            colors={[colors.dark_primary, colors.primary]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}
-            pointerEvents="none"
         />
-        <View style={styles.community_circle_one} />
-        <View style={styles.community_circle_two} />
-        <View style={styles.community_circle_three} />
-
-        <Row align="center" gap={14} style={styles.community_top}>
-            <View style={styles.community_icon}>
-                <Icon
-                    name="users"
-                    size={44}
-                    space
-                    rounded="half"
-                    background={colors.white}
-                    color={colors.primary}
-                />
-            </View>
-            <View style={styles.community_text}>
-                <Text size={12} weight="semibold" color={colors.lightest_primary}>
-                    Referrals
+        <Row align="center" gap={12}>
+            <Icon
+                name="users"
+                size={40}
+                space
+                rounded="half"
+                background="rgba(255,255,255,0.16)"
+                color={colors.white}
+            />
+            <View style={styles.browse_tile_text}>
+                <Text size={14} weight="bold" color={colors.white} lines={1}>
+                    Grow Our Community
                 </Text>
-                <Text size={18} weight="bold" color={colors.white} lines={2}>
-                    Help our community grow
+                <Text size={12} color="rgba(255,255,255,0.8)" lines={1}>
+                    Invite friends to join {APP_NAME}
                 </Text>
             </View>
+            <Icon name="chevron-right" size={18} color={colors.white} />
         </Row>
-
-        <Text size={13} color={colors.lightest_primary}>
-            Invite friends and family to join {APP_NAME} and strengthen our community together.
-        </Text>
-
-        <Row align="center" justify="space-between" onPress={onPress} style={styles.community_action}>
-            <Text size={14} weight="semibold" color={colors.primary}>
-                Invite Friends
-            </Text>
-            <View style={styles.community_action_icon}>
-                <Icon name="arrow-right" size={16} color={colors.white} />
-            </View>
-        </Row>
-    </View>
+    </Touchable>
 )
 
 const CATEGORY_PREVIEW_COUNT = 6
@@ -394,18 +375,18 @@ const Home = () => {
                     />
                 )}
                 <DashboardTiles counts={values.counts} loading={values.counts_loading} functions={functions} />
-                <BulletinTile
+                {/* Bulletin module hidden for now */}
+                {/* <BulletinTile
                     count={values.counts.specials}
                     loading={values.counts_loading}
                     onPress={functions.onViewBulletin}
-                />
+                /> */}
                 <BrowseCategoriesTile
                     categories={values.categories}
                     loading={values.categories_loading}
                     onPress={functions.onViewAllCategories}
                 />
-                {/* Referral card hidden for now */}
-                {/* <CommunityCard onPress={functions.onGrowCommunity} /> */}
+                <CommunityCard onPress={functions.onGrowCommunity} />
             </View>
         </PrimaryLayout>
     )
@@ -549,67 +530,12 @@ const styles = StyleSheet.create({
         borderRadius: widthPixel(18),
         backgroundColor: "rgba(255, 255, 255, 0.12)",
     },
-    community_card: {
-        position: "relative",
-        gap: heightPixel(14),
-        paddingHorizontal: widthPixel(16),
-        paddingVertical: heightPixel(18),
-        borderRadius: heightPixel(20),
+    community_tile: {
+        borderRadius: widthPixel(16),
+        paddingHorizontal: widthPixel(12),
+        paddingVertical: heightPixel(14),
         overflow: "hidden",
         backgroundColor: colors.primary,
-    },
-    community_circle_one: {
-        position: "absolute",
-        top: heightPixel(-28),
-        right: widthPixel(-18),
-        width: widthPixel(110),
-        height: widthPixel(110),
-        borderRadius: widthPixel(55),
-        backgroundColor: "rgba(255, 255, 255, 0.1)",
-    },
-    community_circle_two: {
-        position: "absolute",
-        bottom: heightPixel(-36),
-        left: widthPixel(-22),
-        width: widthPixel(88),
-        height: widthPixel(88),
-        borderRadius: widthPixel(44),
-        backgroundColor: "rgba(255, 255, 255, 0.08)",
-    },
-    community_circle_three: {
-        position: "absolute",
-        top: heightPixel(52),
-        right: widthPixel(72),
-        width: widthPixel(28),
-        height: widthPixel(28),
-        borderRadius: widthPixel(14),
-        backgroundColor: "rgba(255, 255, 255, 0.12)",
-    },
-    community_top: {
-        width: "100%",
-    },
-    community_icon: {
-        flexShrink: 0,
-    },
-    community_text: {
-        flex: 1,
-        gap: heightPixel(2),
-    },
-    community_action: {
-        width: "100%",
-        paddingLeft: widthPixel(16),
-        paddingRight: widthPixel(8),
-        paddingVertical: heightPixel(8),
-        borderRadius: heightPixel(14),
-        backgroundColor: colors.white,
-    },
-    community_action_icon: {
-        width: heightPixel(32),
-        height: heightPixel(32),
-        borderRadius: heightPixel(16),
-        backgroundColor: colors.primary,
-        alignItems: "center",
-        justifyContent: "center",
     },
     content: {
         width: "100%",

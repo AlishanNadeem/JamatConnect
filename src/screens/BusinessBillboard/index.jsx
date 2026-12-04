@@ -56,7 +56,7 @@ const BusinessBillboard = () => {
                         : "You need a live special before this business can go on the billboard."}
                 </Text>
                 <Text size={13} color={colors.dark_gray}>
-                    When all 5 slots are taken, you join the waitlist.
+                    When all 6 slots are taken, you join the waitlist.
                 </Text>
             </View>
 

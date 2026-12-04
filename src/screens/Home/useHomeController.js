@@ -64,9 +64,10 @@ const useHomeController = () => {
         navigate(ROUTES.CATEGORIES)
     }, [])
 
-    const onViewBulletin = useCallback(() => {
-        navigate(ROUTES.BULLETIN)
-    }, [])
+    // Bulletin module hidden for now
+    // const onViewBulletin = useCallback(() => {
+    //     navigate(ROUTES.BULLETIN)
+    // }, [])
 
     const onViewAllSpecials = useCallback(() => {
         navigate(NAVIGATORS.BOTTOM, {
@@ -90,10 +91,8 @@ const useHomeController = () => {
         })
     }, [])
 
-    const onBillboardPress = useCallback((slot) => {
-        const special_id = slot?.special?._id
-        if (!special_id) return
-        navigate(ROUTES.SPECIAL_DETAILS, { _id: String(special_id) })
+    const onBillboardPress = useCallback(() => {
+        navigate(ROUTES.BILLBOARD_MAGAZINE)
     }, [])
 
     return {
@@ -111,7 +110,7 @@ const useHomeController = () => {
         functions: {
             onGrowCommunity,
             onViewAllCategories,
-            onViewBulletin,
+            // onViewBulletin,
             onViewAllSpecials,
             onViewAllJobs,
             onViewAllListings,

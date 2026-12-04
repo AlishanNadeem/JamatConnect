@@ -16,21 +16,6 @@ import useMyBusinessDetailsController from "./useMyBusinessDetailsController"
 
 const ABOUT_COLLAPSED_LINES = 3
 
-const STATUS_BANNER = {
-    success: {
-        background: colors.light_success,
-        color: colors.success,
-    },
-    warning: {
-        background: colors.light_warning,
-        color: colors.warning,
-    },
-    danger: {
-        background: colors.light_danger,
-        color: colors.danger,
-    },
-}
-
 const ManageTile = ({ icon, background, color, title, onPress }) => (
     <Touchable style={styles.manage_tile} onPress={onPress}>
         <Icon
@@ -103,8 +88,6 @@ const MyBusinessDetails = () => {
             </PrimaryLayout>
         )
     }
-
-    const banner = STATUS_BANNER[values.status_theme.mode] ?? STATUS_BANNER.warning
 
     return (
         <PrimaryLayout scrollable header padding_horizontal={false}>
@@ -189,41 +172,29 @@ const MyBusinessDetails = () => {
                                 ({values.review_count})
                             </Text>
                         </Row>
-                        <Row align="center" gap={12} style={styles.stats_inline}>
-                            {values.stats.map((stat) => (
-                                <Row key={stat.key} align="center" gap={4} style={styles.stat_chip}>
-                                    <Icon name={stat.icon} size={13} color={colors.primary} />
-                                    <Text size={12} weight="semibold" color={colors.primary}>
-                                        {stat.value}
-                                    </Text>
-                                    <Text size={11} color={colors.gray}>
-                                        {stat.label}
-                                    </Text>
-                                </Row>
-                            ))}
-                        </Row>
+                        <Touchable onPress={functions.onToggleActive} disabled={values.is_toggling}>
+                            <Text size={12} weight="bold" color={colors.primary}>
+                                {values.is_toggling
+                                    ? "…"
+                                    : values.active
+                                        ? "Deactivate"
+                                        : "Activate"}
+                            </Text>
+                        </Touchable>
                     </Row>
                 </View>
 
-                <View style={[styles.status_row, { backgroundColor: banner.background }]}>
-                    <Icon
-                        name={values.status === "approved" ? "circle-check" : values.status === "rejected" ? "circle-x" : "clock"}
-                        size={18}
-                        color={banner.color}
-                    />
-                    <Text size={12} weight="semibold" color={banner.color} style={styles.status_text} lines={1}>
-                        {values.status_theme.label}
-                        {values.active ? "" : " · Inactive"}
-                    </Text>
-                    <Touchable onPress={functions.onToggleActive} disabled={values.is_toggling}>
-                        <Text size={12} weight="bold" color={colors.primary}>
-                            {values.is_toggling
-                                ? "…"
-                                : values.active
-                                    ? "Deactivate"
-                                    : "Activate"}
-                        </Text>
-                    </Touchable>
+                <View style={styles.stats_row}>
+                    {values.stats.map((stat) => (
+                        <View key={stat.key} style={styles.stat_card}>
+                            <Text size={14} weight="bold" color={stat.color}>
+                                {stat.value}
+                            </Text>
+                            <Text size={11} color={colors.gray} align="center" lines={1}>
+                                {stat.label}
+                            </Text>
+                        </View>
+                    ))}
                 </View>
 
                 <View style={styles.manage_grid}>
@@ -409,22 +380,21 @@ const styles = StyleSheet.create({
     rating_row: {
         width: "auto",
     },
-    stats_inline: {
-        width: "auto",
-    },
-    stat_chip: {
-        width: "auto",
-    },
-    status_row: {
+    stats_row: {
         flexDirection: "row",
-        alignItems: "center",
-        gap: widthPixel(8),
-        paddingHorizontal: widthPixel(12),
-        paddingVertical: heightPixel(10),
-        borderRadius: heightPixel(12),
+        flexWrap: "wrap",
+        gap: widthPixel(9),
     },
-    status_text: {
-        flex: 1,
+    stat_card: {
+        width: "31.6%",
+        alignItems: "center",
+        gap: heightPixel(5),
+        paddingHorizontal: widthPixel(4),
+        paddingVertical: heightPixel(12),
+        borderRadius: heightPixel(12),
+        backgroundColor: colors.white,
+        borderWidth: heightPixel(1),
+        borderColor: colors.light_gray,
     },
     panel: {
         borderRadius: heightPixel(14),

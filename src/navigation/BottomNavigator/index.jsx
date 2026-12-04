@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native"
 import Icon from "../../components/Icon"
 import Text from "../../components/Text"
 import colors from "../../helpers/colors"
+import { hapticSelection } from "../../helpers/haptics"
 import { BOTTOM_BAR_HEIGHT, BOTTOM_INSET, heightPixel } from "../../helpers/metrics"
 import { GLOBAL_HEADER_OPTIONS, ROUTES, ROUTES_OPTIONS } from "../../helpers/routes"
 import Businesses from "../../screens/Businesses"
@@ -39,6 +40,11 @@ const BottomNavigator = () => {
                 tabBarShowLabel: false,
                 tabBarStyle: styles.tab_bar,
                 tabBarIconStyle: styles.tab_bar_item
+            }}
+            screenListeners={{
+                tabPress: () => {
+                    hapticSelection()
+                },
             }}
         >
             <Tab.Screen

@@ -88,7 +88,8 @@ export const ROUTES = {
     // App
     HOME: "Home",
     SPECIALS: "Specials",
-    BULLETIN: "Bulletin",
+    // BULLETIN: "Bulletin", // Bulletin module hidden for now
+    BILLBOARD_MAGAZINE: "BillboardMagazine",
     SPECIAL_DETAILS: "SpecialDetails",
     CREATE_SPECIAL: "CreateSpecial",
     REDEEM_SUCCESS: "RedeemSuccess",
@@ -151,7 +152,8 @@ export const ROUTES_OPTIONS = {
     [ROUTES.MY_PROFILE]: tabScreen("More Options"),
 
     // Stack screens with back
-    [ROUTES.BULLETIN]: backScreen("Monthly Bulletin"),
+    // [ROUTES.BULLETIN]: backScreen("Monthly Bulletin"), // Bulletin module hidden for now
+    [ROUTES.BILLBOARD_MAGAZINE]: backScreen("Sponsored Billboard"),
     [ROUTES.SPECIAL_DETAILS]: backScreen("Special Details"),
     [ROUTES.CREATE_SPECIAL]: backScreen("Post a Special"),
     [ROUTES.REDEEM_SUCCESS]: backScreen("Your Deal"),

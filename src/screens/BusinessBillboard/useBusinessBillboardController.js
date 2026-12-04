@@ -13,7 +13,7 @@ import {
 } from "../../redux/apis/Billboard"
 import { useGetMySpecialsQuery } from "../../redux/apis/Special"
 
-const SLOT_LIMIT = 5
+const SLOT_LIMIT = 6
 
 const formatMoney = (cents) => {
     const amount = ((Number(cents) || 0) / 100).toFixed(2)

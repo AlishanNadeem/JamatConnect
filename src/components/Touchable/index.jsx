@@ -1,6 +1,7 @@
-import { memo, useRef } from 'react'
-import { Animated, TouchableWithoutFeedback, View, StyleSheet } from 'react-native'
+import { memo, useCallback, useRef } from 'react'
+import { Animated, TouchableWithoutFeedback, StyleSheet } from 'react-native'
 import colors from '../../helpers/colors'
+import { hapticLight, hapticSelection } from '../../helpers/haptics'
 
 const Touchable = ({
     children,
@@ -8,6 +9,8 @@ const Touchable = ({
     disabled = false,
     style = {},
     ripple = false,
+    haptic = true,
+    hapticType = 'light',
 }) => {
 
     const animation = useRef(new Animated.Value(1)).current
@@ -37,7 +40,6 @@ const Touchable = ({
                 }),
             ]).start()
         }
-
     }
 
     const handlePressOut = () => {
@@ -51,9 +53,18 @@ const Touchable = ({
 
     }
 
+    const handlePress = useCallback((event) => {
+        if (disabled || !onPress) return
+        if (haptic) {
+            if (hapticType === 'selection') hapticSelection()
+            else hapticLight()
+        }
+        onPress(event)
+    }, [disabled, haptic, hapticType, onPress])
+
     return (
         <TouchableWithoutFeedback
-            onPress={onPress}
+            onPress={handlePress}
             onPressIn={handlePressIn}
             onPressOut={handlePressOut}
             disabled={disabled}

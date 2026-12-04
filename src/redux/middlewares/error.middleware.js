@@ -1,5 +1,6 @@
 import { isRejectedWithValue } from "@reduxjs/toolkit"
 import Toast from "react-native-toast-message"
+import { hapticError } from "../../helpers/haptics"
 
 const errorLogger = () => (next) => (action) => {
 
@@ -17,6 +18,7 @@ const errorLogger = () => (next) => (action) => {
             /authorization|token|unauthoriz/i.test(String(message))
 
         if (!is_auth_error) {
+            hapticError()
             Toast.show({
                 type: "error",
                 text1: "Error",
