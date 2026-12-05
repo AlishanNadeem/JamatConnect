@@ -210,7 +210,8 @@ const MyBusinessDetails = () => {
                     ))}
                 </View>
 
-                {(values.description || values.contact_items.length || values.hours.length) ? (
+                {/* Info panel (About / contact / hours) hidden for now */}
+                {/* {(values.description || values.contact_items.length || values.hours.length) ? (
                     <View style={styles.panel}>
                         {values.description ? (
                             <AboutBlock description={values.description} />
@@ -276,7 +277,7 @@ const MyBusinessDetails = () => {
                             </View>
                         ) : null}
                     </View>
-                ) : null}
+                ) : null} */}
 
                 {values.review_count ? (
                     <View style={styles.panel}>
